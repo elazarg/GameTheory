@@ -40,11 +40,11 @@ theorem prices_mem (point : Domain) : prices point ∈ priceSet :=
   point.property none (Set.mem_univ none)
 
 theorem continuous_prices : Continuous prices :=
-  (continuous_apply none).comp continuous_subtype_val
+  (continuous_apply none).comp continuous_subtypeVal
 
 theorem continuous_allocation (consumer : Bool) :
     Continuous (fun point : Domain => allocation point consumer) :=
-  (continuous_apply (some consumer)).comp continuous_subtype_val
+  (continuous_apply (some consumer)).comp continuous_subtypeVal
 
 def feasible : Actor → Domain → Set Bundle
   | none, _ => priceSet

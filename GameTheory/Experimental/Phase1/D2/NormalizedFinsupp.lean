@@ -83,7 +83,7 @@ def product (μ : Law α) (ν : Law β) : Law (α × β) :=
 @[simp]
 theorem pure_weight [DecidableEq α] (a a' : α) :
     (pure a).weight a' = if a = a' then 1 else 0 := by
-  exact Finsupp.single_apply
+  exact Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 @[simp]
 theorem map_weight [DecidableEq β] (f : α → β) (μ : Law α) (b : β) :
@@ -93,7 +93,7 @@ theorem map_weight [DecidableEq β] (f : α → β) (μ : Law α) (b : β) :
   rw [Finsupp.sum_apply]
   apply Finsupp.sum_congr
   intro a ha
-  exact Finsupp.single_apply
+  exact Finsupp.single_apply.trans (if_congr eq_comm rfl rfl)
 
 @[simp]
 theorem bind_weight (μ : Law α) (f : α → Law β) (b : β) :
@@ -147,11 +147,11 @@ theorem bind_bind (μ : Law α) (f : α → Law β) (g : β → Law γ) :
   · apply Finsupp.sum_congr
     intro a ha
     rw [Finsupp.sum_smul_index]
-    · simp only [Finsupp.sum, Finsupp.smul_apply, Finset.smul_sum, smul_eq_mul]
-      rw [Finset.sum_apply']
+    · simp only [Finsupp.sum, _root_.smul_apply, Finset.smul_sum, smul_eq_mul]
+      rw [_root_.sum_apply]
       apply Finset.sum_congr rfl
       intro b hb
-      simp only [Finsupp.smul_apply, smul_eq_mul]
+      simp only [_root_.smul_apply, smul_eq_mul]
       ac_rfl
     · intro
       simp
@@ -249,7 +249,9 @@ theorem simplexEquiv_pure [Fintype α] [DecidableEq α] (a : α) :
   ext b
   simp only [toSimplex_apply, Convexity.StdSimplex.weights_single, Finsupp.single_apply]
   rw [pure_weight]
-  by_cases hab : a = b <;> simp [hab]
+  by_cases hab : a = b
+  · subst hab; simp
+  · simp [hab, Ne.symm hab]
 
 theorem simplexEquiv_expect [Fintype α] (μ : Law α) (u : α → ℝ) :
     expect μ u = ∑ a, (simplexEquiv μ).weights a * u a := by

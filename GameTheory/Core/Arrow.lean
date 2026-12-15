@@ -1098,7 +1098,7 @@ private theorem strict_arrow_impossibility
   have hcoalitionTop : atTop coalition :=
     (Finset.mem_filter.mp hcoalition).2
   have hcoalitionNonempty : coalition.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hempty
     obtain ⟨alternative, hne, _⟩ :=
       hthird reference reference

@@ -44,7 +44,7 @@ theorem budget_lowerHemicontinuous : LowerHemicontinuous budgetSet := by
   filter_upwards [(recoveryContinuous.tendsto budget).eventually
     (isOpenSet.mem_nhds recoveryOffered)] with next recovered
   exact ⟨min quantity (next : ℝ),
-    ⟨le_min feasible.1 next.property, min_le_right _ _⟩, recovered⟩
+    ⟨le_min feasible.1 next.2, min_le_right _ _⟩, recovered⟩
 
 /-- Every continuous objective attains a maximum on each budget set.
 Compactness supplies existence independently of the graph-closedness theorem. -/
@@ -52,7 +52,7 @@ theorem budget_maximizer_exists (objective : ℝ≥0 × ℝ → ℝ)
     (continuous : Continuous objective) (budget : ℝ≥0) :
     ∃ quantity ∈ budgetSet budget,
       IsMaxOn (fun alternative => objective (budget, alternative)) (budgetSet budget) quantity := by
-  exact isCompact_Icc.exists_isMaxOn ⟨0, le_rfl, budget.property⟩
+  exact isCompact_Icc.exists_isMaxOn ⟨0, le_rfl, budget.2⟩
     (continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
 
 /-- The selected set has a closed graph even though the feasible interval

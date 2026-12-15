@@ -1464,6 +1464,7 @@ private theorem map_erase_runBehavioralFrom_stage
             (.stage history count collected) := by
         simpa [execution, terminal, State.history] using hterm
       rw [completionLaw]
+      dsimp only
       rw [← map_choiceAtOfViewEq G order target history owner
           actualView hview,
         PMF.bind_map]

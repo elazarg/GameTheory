@@ -52,7 +52,7 @@ theorem capacity_le_one (player : Bool) (profile : Domain) : capacity player pro
   linarith
 
 theorem capacity_continuous (player : Bool) : Continuous (capacity player) :=
-  continuous_const.sub ((continuous_apply (!player)).comp continuous_subtype_val)
+  continuous_const.sub ((continuous_apply (!player)).comp continuous_subtypeVal)
 
 theorem feasible_subset (player : Bool) (profile : Domain) :
     feasible player profile ⊆ outer player :=

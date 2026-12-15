@@ -81,7 +81,7 @@ def diagram (relay : Bool) : Structure Player Node where
   observedParents := observedParents relay
   Value _ := Bool
   observed_sub node := by
-    cases node <;> simp [parents, observedParents]
+    cases node <;> cases relay <;> simp [parents, observedParents]
   observed_eq_of_chance node hchance := by
     cases node <;> simp [parents, observedParents] at hchance ⊢
   acyclic := GameTheory.Math.DAG.acyclic_of_topologicalOrder

@@ -106,7 +106,7 @@ private theorem closedGraph_ratioReplies (utility : F.sig.Outcome → ι → ℝ
       Continuous (fun z : ratioDomain F epsilon × Profile F.sig.weights =>
         actionScore F utility z.1.1 i action) :=
     (continuous_actionScore F utility i action).comp
-      (continuous_subtype_val.comp continuous_fst)
+      (continuous_subtypeVal.comp continuous_fst)
   refine (isClosed_le (scoreContinuous i b) (scoreContinuous i a)).union ?_
   have coordinateContinuous (action : F.sig.Strategy i) :
       Continuous (fun z : ratioDomain F epsilon × Profile F.sig.weights => z.2 i action) :=

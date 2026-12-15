@@ -134,7 +134,7 @@ private theorem exists_uniformTremble_locallyOptimal_bayesAssessment_truncated
       have coordinate_continuous :
           Continuous (fun x : Domain => x.val ⟨i, site⟩ choice) :=
         (continuous_apply choice).comp
-          ((continuous_apply (⟨i, site⟩ : Coordinate)).comp continuous_subtype_val)
+          ((continuous_apply (⟨i, site⟩ : Coordinate)).comp continuous_subtypeVal)
       rw [show (fun x : Domain => (profile x i site.1 choice).toReal) =
           fun x => ε * (uniform i site choice).toReal + (1 - ε) * x.val ⟨i, site⟩ choice by
         funext x

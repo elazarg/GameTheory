@@ -36,7 +36,7 @@ require cslib from git "https://github.com/leanprover/cslib.git"
 
 -- Explicitly select the same Mathlib release as the base package. Keep this
 -- requirement last so it overrides the pins inherited from dependencies.
-require "leanprover-community" / "mathlib" @ git "v4.36.0"
+require "leanprover-community" / "mathlib" @ git "v4.37.0"
 
 @[default_target]
 lean_lib GameTheoryComplexity where

@@ -180,13 +180,13 @@ theorem lipschitzWith_boundedShapleyOperator
   refine LipschitzWith.of_dist_le_mul fun value other => ?_
   rw [dist_eq_norm, dist_eq_norm]
   refine lp.norm_le_of_forall_le (by positivity) fun state => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, coe_boundedShapleyOperator,
+  rw [FunLike.coe_sub, Pi.sub_apply, coe_boundedShapleyOperator,
     coe_boundedShapleyOperator, Real.norm_eq_abs]
   exact G.abs_shapleyOperator_sub_le β.coe_nonneg
     (fun state => lp.norm_apply_le_norm ENNReal.top_ne_zero value state)
     (fun state => lp.norm_apply_le_norm ENNReal.top_ne_zero other state)
     (fun state => by
-      simpa only [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs] using
+      simpa only [FunLike.coe_sub, Pi.sub_apply, Real.norm_eq_abs] using
         lp.norm_apply_le_norm ENNReal.top_ne_zero (value - other) state)
     state
 
@@ -212,7 +212,7 @@ theorem existsUnique_shapleyValue (hstage : G.HasBoundedRowStageUtility)
     ⟨value, memℓp_infty ⟨bound, by rintro _ ⟨state, rfl⟩; exact hbound state⟩⟩
   have hlifted : Function.IsFixedPt (G.boundedShapleyOperator hstage (β : ℝ))
       lifted :=
-    Subtype.ext hvalue
+    lp.ext hvalue
   exact congrArg (⇑) (hc.fixedPoint_unique hlifted)
 
 /-- The unique bounded normalized discounted value selected by Banach's

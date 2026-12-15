@@ -226,7 +226,7 @@ theorem exists_small_nonnegative_solution {ρ κ : Type*}
   have hcard : Fintype.card s ≤ Fintype.card κ := Fintype.card_subtype_le _
   have hbound : (Fintype.card s).factorial * K^Fintype.card s ≤
       (Fintype.card κ).factorial * K^Fintype.card κ :=
-    Nat.mul_le_mul (Nat.factorial_le hcard) (pow_le_pow_right' hK hcard)
+    Nat.mul_le_mul (Nat.factorial_le hcard) (pow_le_pow_right hK hcard)
   let N : κ → ℕ := fun j => if hj : j ∈ s then Ns ⟨j, hj⟩ else 0
   refine ⟨D, N, hD, hDbound.trans hbound, ?_, ?_⟩
   · intro j

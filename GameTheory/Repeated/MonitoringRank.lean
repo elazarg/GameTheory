@@ -80,13 +80,13 @@ def PairwiseFullRank (M : G.PublicMonitoring) [DecidableEq ι]
 
 /-- Numerical rank of one player's deviation-signal matrix. -/
 noncomputable def individualDeviationRank (M : G.PublicMonitoring)
-    [DecidableEq ι] [Fintype M.Signal]
+    [DecidableEq ι]
     (profile : Profile G.form.sig) (who : ι) : ℕ :=
   (M.deviationSignalMatrix profile who).rank
 
 /-- Numerical rank of the combined deviation-signal matrix for two players. -/
 noncomputable def pairwiseDeviationRank (M : G.PublicMonitoring)
-    [DecidableEq ι] [Fintype M.Signal]
+    [DecidableEq ι]
     (profile : Profile G.form.sig) (first second : ι) : ℕ :=
   (M.pairwiseDeviationSignalFamily profile first second).rank
 
@@ -109,7 +109,7 @@ theorem individualFullRank_iff_individualDeviationRank_eq_card
     show Fintype.card (NontrivialDeviation profile who) =
       Module.finrank ℝ
         (Submodule.span ℝ (Set.range matrix.row))
-    rw [← Matrix.rank_eq_finrank_span_row]
+    rw [Matrix.finrank_span_range_row]
     exact hrank.symm
 
 /-- On finite deviation families, pairwise full rank is exactly maximal
@@ -140,7 +140,7 @@ theorem pairwiseFullRank_iff_pairwiseDeviationRank_eq_card
           NontrivialDeviation profile second) =
       Module.finrank ℝ
         (Submodule.span ℝ (Set.range matrix.row))
-    rw [← Matrix.rank_eq_finrank_span_row, Fintype.card_sum]
+    rw [Matrix.finrank_span_range_row, Fintype.card_sum]
     exact hrank.symm
 
 /-- Every deviation row sums to zero because it is the difference of two

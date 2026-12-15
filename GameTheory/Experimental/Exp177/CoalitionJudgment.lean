@@ -148,6 +148,6 @@ theorem empty_coalition_all_strict {Agent : Type ua} {α : Type uα}
 
 theorem nonempty_coalition_ne_empty {Agent : Type ua}
     (members : {s : Finset Agent // s.Nonempty}) : members.1 ≠ ∅ :=
-  Finset.nonempty_iff_ne_empty.mp members.2
+  Finset.ne_empty_iff_nonempty.mpr members.2
 
 end GameTheory.Experimental.CoalitionJudgment

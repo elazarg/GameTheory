@@ -61,8 +61,9 @@ private def lastAction (history : CanonicalHistory realActionGame ()) : Option â
 theorem realActionHistory_injective : Function.Injective realActionHistory := by
   intro first second heq
   have hread := congrArg lastAction heq
-  simpa [lastAction, realActionHistory, ExecutionProtocol.History.extend,
-    Game.canonicalJoint] using hread
+  have hfirst : lastAction (realActionHistory first) = some first := rfl
+  have hsecond : lastAction (realActionHistory second) = some second := rfl
+  exact Option.some.inj (hfirst.symm.trans (hread.trans hsecond))
 
 /-- The ambient canonical history carrier is not countable, even though this
 particular policy chooses the pure action zero. -/

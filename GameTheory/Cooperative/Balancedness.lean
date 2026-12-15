@@ -61,7 +61,7 @@ private theorem IsBalanced.weighted_value_le {G : CoalitionalGame Agent}
   · have vanishes (coalition : Finset Agent) : weights coalition * G.value coalition = 0 := by
       by_cases empty : coalition = ∅
       · simp [empty, G.value_empty]
-      · obtain ⟨agent, member⟩ := Finset.nonempty_iff_ne_empty.mpr empty
+      · obtain ⟨agent, member⟩ := Finset.ne_empty_iff_nonempty.mp empty
         have bound : weights coalition ≤ total := by
           rw [← covers agent]
           exact Finset.single_le_sum (a := coalition) (fun c _ => nonnegative c)

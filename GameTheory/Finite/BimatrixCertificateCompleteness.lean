@@ -76,8 +76,8 @@ theorem exists_bounded_bimatrixCertificate {m n : ℕ}
       bimatrixCertificateWidth m n h := by
     rw [supportVariable_card, supportRow_card]
     simpa [bimatrixCertificateWidth, Nat.add_comm] using supportWidth_le n m h
-  have hpowq := pow_le_pow_right' (by decide : 1 ≤ 2) hWq
-  have hpowp := pow_le_pow_right' (by decide : 1 ≤ 2) hWp
+  have hpowq := pow_le_pow_right (by decide : 1 ≤ 2) hWq
+  have hpowp := pow_le_pow_right (by decide : 1 ≤ 2) hWp
   have hNq : ∀ j, Nq j < 2 ^ bimatrixCertificateWidth m n h :=
     fun j => (hbNq j).trans_le hpowq
   have hNp : ∀ j, Np j < 2 ^ bimatrixCertificateWidth m n h :=

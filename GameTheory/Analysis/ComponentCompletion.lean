@@ -113,9 +113,9 @@ theorem exists_bestResponses_with_shared_mixture_weights
       subst p
       simp only [Profile.update_same]
       exact ((importanceContinuous who).comp_continuous
-        (spreadContinuous.comp continuous_subtype_val) spreadInside).mul
+        (spreadContinuous.comp continuous_subtypeVal) spreadInside).mul
         (((continuous_payoff who).comp (continuous_update_profile who _)).comp
-          (spreadContinuous.comp continuous_subtype_val))
+          (spreadContinuous.comp continuous_subtypeVal))
     · exact continuous_const
   obtain ⟨x, optimal⟩ := exists_localChoice_fixedPoint score scoreContinuous
   let weights (p : WeightGroup) : PMF (Part p) := PMF.ofSimplex (x.property p (Set.mem_univ p))

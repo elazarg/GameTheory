@@ -228,9 +228,9 @@ theorem closedGraph_bestReplies :
   · exact (isClosed_simplexWeights _).preimage ((continuous_apply i).comp continuous_snd)
   · refine isClosed_le ?_ ?_
     · exact ((continuous_payoff i).comp (continuous_update_profile i w)).comp
-        (continuous_subtype_val.comp continuous_fst)
+        (continuous_subtypeVal.comp continuous_fst)
     · exact (continuous_payoff i).comp ((continuous_profileUpdate i).comp
-        ((continuous_subtype_val.comp continuous_fst).prodMk
+        ((continuous_subtypeVal.comp continuous_fst).prodMk
           ((continuous_apply i).comp continuous_snd)))
 
 /-! ## From a fixed point to an equilibrium -/
