@@ -76,3 +76,14 @@ python -B -m unittest discover -s scripts/tests
 The base audit passed the default build (7,969 jobs), the lint and transitive
 axiom-audit build, environment lint, source boundaries, coverage and diagnostic
 traces. All 46 tooling regression tests passed.
+
+## Optional complexity package (after CSLib v4.37.0)
+
+CSLib tagged v4.37.0 on 2026-12-16. The cslib-frontier subset
+(`complexitylib-community`, branch `gametheory`, now `5c9c9ef`) needed only
+imports that Mathlib and CSLib no longer provide transitively, plus removal
+of `depthInterpretation`, which CSLib now defines. In the package itself, three
+proofs needed `dsimp only` after unfolding a definition whose body starts with
+`have`, and `pow_le_pow_right'` became `pow_le_pow_right`. The released-base
+pin moved to the v4.37.0 commit. `python scripts/audit.py --complexity` passed
+(8,044 and 8,051 jobs), as did the 36 audit regression tests.

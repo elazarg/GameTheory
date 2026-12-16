@@ -350,7 +350,9 @@ theorem bimatrixNodeSyntaxFlag_value (v : Fin 2 → List Bool) :
       (∀ i < (v 0).length, CoveredAt (bimatrixNodeBasicWord v) i) ∧
       (∀ i < 2 * (v 0).length, PermittedAt (bimatrixNodeBasicWord v)
         (bimatrixNodeEnteringWord v) i))] := by
-  rw [bimatrixNodeSyntaxFlag, binarySubsetTally_length, binarySubsetTally_length]
+  rw [bimatrixNodeSyntaxFlag]
+  dsimp only
+  rw [binarySubsetTally_length, binarySubsetTally_length]
   rw [binaryIndexedAll_value bimatrixNodeCoverageBit _ _ (fun r => coverageBit_value r _),
     binaryIndexedAll_value bimatrixNodePortBit _ _ (fun r => portBit_value r _ _)]
   simp only [List.length_append, List.length_singleton, ← two_mul]

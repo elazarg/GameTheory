@@ -53,7 +53,7 @@ theorem exists_bounded_support_solution_of_le {q L : ℕ}
     exists_bounded_support_solution A S T hA w u h
   have hwidth : 2 ^ (constrainedNashCertificateWidth q) ≤
       2 ^ (constrainedNashCertificateWidth L) :=
-    pow_le_pow_right' (by decide) (GameTheory.Math.bimatrix_width_mono hq)
+    pow_le_pow_right (by decide) (GameTheory.Math.bimatrix_width_mono hq)
   exact ⟨D, N, hD, hDbound.trans_le hwidth,
     fun j => (hNbound j).trans_le hwidth, hEq⟩
 

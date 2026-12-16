@@ -66,8 +66,9 @@ private theorem colorFlag_accept {input word : List Bool} {t : GridTriangle}
         (spernerColor input (corner t 1).1 (corner t 1).2)
         (spernerColor input (corner t 2).1 (corner t 2).2) := by
   have hv := decodeGridNode_valid hd t rfl
-  rw [colorFlag, ← encodeGridNode_decode hd,
-    gridCornerColor_encode _ _ t 0 hv, gridCornerColor_encode _ _ t 1 hv,
+  rw [colorFlag, ← encodeGridNode_decode hd]
+  dsimp only
+  rw [gridCornerColor_encode _ _ t 0 hv, gridCornerColor_encode _ _ t 1 hv,
     gridCornerColor_encode _ _ t 2 hv]
   simp [encodedColors_eq_iff, Trichromatic, spernerColor]
 

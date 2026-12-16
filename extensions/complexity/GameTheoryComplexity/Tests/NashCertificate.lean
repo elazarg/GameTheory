@@ -74,7 +74,7 @@ private theorem one_bounded (input : List Bool) :
     rw [certificateWidthWord_length]
     unfold GameTheory.Math.constrainedNashCertificateWidth
     omega
-  exact (by decide : 1 < (2 : ℕ) ^ 1).trans_le (pow_le_pow_right' (by decide) hw)
+  exact (by decide : 1 < (2 : ℕ) ^ 1).trans_le (pow_le_pow_right (by decide) hw)
 
 private theorem two_bounded (input : List Bool) :
     2 < 2 ^ (certificateWidthWord input).length := by
@@ -82,7 +82,7 @@ private theorem two_bounded (input : List Bool) :
     rw [certificateWidthWord_length]
     unfold GameTheory.Math.constrainedNashCertificateWidth
     omega
-  exact (by decide : 2 < (2 : ℕ) ^ 2).trans_le (pow_le_pow_right' (by decide) hw)
+  exact (by decide : 2 < (2 : ℕ) ^ 2).trans_le (pow_le_pow_right (by decide) hw)
 
 def positiveWord : List Bool :=
   encodeNashCertificate (certificateWidthWord positiveTable).length tableCertificate

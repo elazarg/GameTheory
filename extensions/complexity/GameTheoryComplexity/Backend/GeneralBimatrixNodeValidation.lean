@@ -61,8 +61,9 @@ theorem generalBimatrixNodeFeasibleFlag_iff (v : Fin 2 → List Bool)
       GameTheory.Math.IntegerFeasible M := by
   have andTrue (a b : Bool) : andFlag [a] [b] = [true] ↔ a = true ∧ b = true := by
     cases a <;> cases b <;> decide
-  rw [generalBimatrixNodeFeasibleFlag, binarySignedNonzero_value, binaryDictionaryPositive_value,
-    andTrue]
+  rw [generalBimatrixNodeFeasibleFlag]
+  dsimp only
+  rw [binarySignedNonzero_value, binaryDictionaryPositive_value, andTrue]
   simp only [decide_eq_true_eq,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, hd]
   unfold GameTheory.Math.IntegerFeasible

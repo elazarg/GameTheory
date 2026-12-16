@@ -21,18 +21,18 @@ checkout with `-KgameTheoryPath=../..`. The base package never requires this one
   src? := some <| match get_config? gameTheoryPath with
     | some path => .path path
     | none => .git "https://github.com/elazarg/GameTheory.git"
-        (some "c33309b03feae395a9677b2d7156d876ca4fc61d") none
+        (some "d657359d33f685e56de3c16dec4b992984d7f85a") none
 }
 
 /- TEMPORARY: a GameTheory-maintained subset of cslib-frontier holding only the
 modules this package imports, adapted to released Lean, Mathlib and CSLib
-v4.36.0. It does not track cslib-frontier. Replace it with CSLib itself as the
+v4.37.0. It does not track cslib-frontier. Replace it with CSLib itself as the
 definitions used here are upstreamed there; do not add unrelated modules. -/
 require «cslib-frontier» from git "https://github.com/elazarg/complexitylib-community"
-  @ "5c24f2573df209120770cfdd423a2ec9e11bee4c"
+  @ "5c9c9ef282717eec8f8c62e167b03736bafa791b"
 
 require cslib from git "https://github.com/leanprover/cslib.git"
-  @ "v4.36.0"
+  @ "v4.37.0"
 
 -- Explicitly select the same Mathlib release as the base package. Keep this
 -- requirement last so it overrides the pins inherited from dependencies.
