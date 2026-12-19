@@ -133,12 +133,12 @@ import GameTheoryComplexity.Backend.NashNPComplete
 ```
 
 The default dependency configuration fetches the base GameTheory commit
-`d657359d33f685e56de3c16dec4b992984d7f85a`; it does not assume a sibling checkout.
+`554f11338325a20d01323be39c0d877bbc8f8a64`; it does not assume a sibling checkout.
 The migration selects a GameTheory-maintained subset of cslib-frontier at
 `elazarg/complexitylib-community@5c9c9ef282717eec8f8c62e167b03736bafa791b` (branch `gametheory`)
-and CSLib v4.37.0. The subset keeps only the 421 `CslibFrontier` modules this
+and CSLib v4.37.1. The subset keeps only the 421 `CslibFrontier` modules this
 package imports, with upstream paths, namespaces and declarations, adapted to
-released Lean, Mathlib and CSLib v4.37.0: it follows one Mathlib signature
+released Lean, Mathlib and CSLib v4.37.1: it follows one Mathlib signature
 change, removes local copies of declarations CSLib now provides, adds imports
 that Mathlib and CSLib no longer provide transitively, and uses the space bound
 one CSLib lemma now returns. It does not track cslib-frontier and is replaced
