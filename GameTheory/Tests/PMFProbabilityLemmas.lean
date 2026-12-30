@@ -9,6 +9,7 @@ carrier is infinite, and the independent product controls use arbitrary laws.
 
 public import GameTheory.Math.Probability.Mixture
 public import GameTheory.Math.Probability.Product
+public import GameTheory.Math.Probability.ExpectationAtoms
 public import GameTheory.Math.Probability.ExpectationComposition
 public import GameTheory.Math.Probability.ExpectationMixture
 
@@ -19,6 +20,19 @@ noncomputable section
 open GameTheory.Math.Probability
 
 namespace GameTheory.Tests.PMFProbabilityLemmas
+
+-- A concrete menu has a fixed executable equality test.
+example (law : PMF (Option Bool)) :
+    (expect law fun actual => if some false = actual then 1 else 0) =
+      (law (some false)).toReal := by
+  rw [expect_ite_eq, mul_one]
+
+-- Arbitrary carriers can use the classical equality test.
+open Classical in
+example {α : Type*} (law : PMF α) (a : α) (value : ℝ) :
+    expect law (fun actual => if a = actual then value else 0) = (law a).toReal * value := by
+  classical
+  exact expect_ite_eq law a value
 
 def twoPointNat : PMF Nat :=
   mix (1 / 2) (by norm_num) (by norm_num) (PMF.pure 1) (PMF.pure 2)

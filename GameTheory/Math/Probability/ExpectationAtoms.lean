@@ -10,11 +10,10 @@ public import GameTheory.Math.Probability.Bounds
 noncomputable section
 namespace GameTheory.Math.Probability
 
-open Classical in
-/-- A payoff confined to one atom is its value times that atom's probability. -/
-theorem expect_ite_eq {α : Type*} (law : PMF α) (a : α) (value : ℝ) :
+/-- A payoff confined to one atom is its value times that atom's probability.
+The equality test can be any decision procedure on the carrier. -/
+theorem expect_ite_eq {α : Type*} [DecidableEq α] (law : PMF α) (a : α) (value : ℝ) :
     expect law (fun actual => if a = actual then value else 0) = (law a).toReal * value := by
-  classical
   unfold expect
   rw [tsum_eq_single a]
   · simp

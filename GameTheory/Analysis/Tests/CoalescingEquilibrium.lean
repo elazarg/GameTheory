@@ -24,6 +24,10 @@ Each utility admits a split-game sequential equilibrium with outcome `x`.
 No single split strategy is sequentially rational for both, even with different
 beliefs. A compiler allowed to inspect utilities can choose the appropriate
 off-path continuation.
+
+The two trees also appear in Battigalli, Leonetti and Maccheroni,
+«Behavioral Equivalence of Extensive Game Structures», Example 1,
+arXiv:1911.02918. Here two utility functions test the quantifier over translators.
 -/
 
 noncomputable section

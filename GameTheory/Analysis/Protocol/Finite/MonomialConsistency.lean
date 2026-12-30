@@ -17,9 +17,11 @@ so the rate of each auxiliary variable is the minimum history order at its site.
 
 For integer power sequences in finite extensive games, see Francesc Dilmé,
 «A characterization of consistent assessments using power sequences of
-strategy profiles», Proposition 4.2, DOI 10.1007/s00182-023-00874-z. Here a
-common bound on the orders follows from a small rational witness for the
-linear comparisons between action orders, history orders and site minima.
+strategy profiles», Proposition 4.2, DOI 10.1007/s00182-023-00874-z. Philip J.
+Reny gives a Farkas proof and a finite bound on the powers in Remark 2.5 and
+the appendix, DOI 10.1007/s00182-026-00997-z. Here a small rational witness
+for the linear comparisons bounds both action orders and site minima while
+keeping the same leading weights.
 -/
 
 noncomputable section
