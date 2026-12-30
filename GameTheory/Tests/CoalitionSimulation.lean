@@ -2,7 +2,7 @@ module
 
 /- Copyright (c) 2026 GameTheory contributors. All rights reserved. -/
 
-public import GameTheory.Core.UtilitySimulation
+public import GameTheory.Compilation.UtilitySimulation
 public import GameTheory.Math.Probability.Uniform
 public import GameTheory.Math.Probability.FiniteUniform
 

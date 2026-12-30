@@ -200,6 +200,11 @@ def boundary_violation(module, dep, base=True):
     branch = module[1] if len(module) > 1 else ""
     if dep[0] == "GameTheory":
         target = dep[1] if len(dep) > 1 else ""
+        static = ("GameTheory", "Compilation")
+        analytic = ("GameTheory", "Analysis", "Compilation")
+        if (dep[:2] == static or dep[:3] == analytic) and (
+                module[:2] != static and module[:3] != analytic and not is_fixture(module)):
+            return "compilation is an opt-in dependency"
         forbidden = {
             "Math": {"Core", "Protocol", "Languages", "Finite", "Analysis", "Repeated",
                      "Mechanism", "Cooperative", "Congestion", "Stochastic", "Epistemic",

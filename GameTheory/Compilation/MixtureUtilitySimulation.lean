@@ -2,8 +2,8 @@ module
 
 /- Copyright (c) 2026 GameTheory contributors. All rights reserved. -/
 
-public import GameTheory.Core.MixtureSimulation
-public import GameTheory.Core.UtilitySimulation
+public import GameTheory.Compilation.MixtureSimulation
+public import GameTheory.Compilation.UtilitySimulation
 
 @[expose] public section
 

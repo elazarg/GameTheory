@@ -9,7 +9,7 @@ The separate namespaces permit identical-import elaboration measurements.
 -/
 
 public import GameTheory.Core.Mixed
-public import GameTheory.Core.MixtureSimulation
+public import GameTheory.Compilation.MixtureSimulation
 
 @[expose] public section
 

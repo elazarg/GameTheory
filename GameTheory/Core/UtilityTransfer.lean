@@ -9,7 +9,7 @@ public import GameTheory.Core.CoalitionEquilibrium
 /-! # Strategic transfer from profile-local utility bounds
 
 The hypotheses concern only honest and considered deviation laws. Uniform
-certificates are an explicit additional import, `GameTheory.Core.UtilitySimulation`.
+certificates are an explicit additional import, `GameTheory.Compilation.UtilitySimulation`.
 -/
 
 noncomputable section

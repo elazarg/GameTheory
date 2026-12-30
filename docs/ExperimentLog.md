@@ -11470,3 +11470,37 @@ the measured ones by that workstream only.
   stable choice record is justified. Finish with a carrier-independent guarded
   comparison consumer check and the concrete extraction contract; do not expand
   into adjacent matching or demand theorem families.
+
+## EXP-187: Where should strategic implementation live?
+
+- **Question.** Can a separate opt-in import express preservation of an equilibrium
+  and an observable with a *specified* relation between the same witnesses, for
+  both profile simulations and sequential assessments? Compare keeping all
+  simulations in Core, a single compilation root, and separate static and
+  analytic imports sharing a relation on candidates.
+- **Slice.** Compose two simulations with different observations at the game
+  level, rule out an incompatible fidelity requirement with the very same laws,
+  and instantiate the relation on an assessment with continuation data.
+- **Kill conditions.** Reject a common interface if either client has to erase
+  its fidelity, postulate a global strategy translation or recover observations
+  and fidelity from different witnesses. Reject placement if it makes Core or
+  Protocol import compilation, pulls project Analysis into the static client,
+  or duplicates the direct deviation theorem used by Protocol.
+- **Evidence.** Run `lake --iofail build GameTheory.Compilation
+  GameTheory.Tests.ImplementationFidelity GameTheory.Tests.UtilitySimulation
+  GameTheory.Tests.UtilityTransferBoundary GameTheory.Analysis.Compilation
+  GameTheory.Analysis.Compilation.SequentialIncentiveTransferTest`. The mixed
+  deviation example composes the two actual compiler graphs. In the sequential
+  example even equality of **all** unilateral root law pairs leaves the
+  punishing continuation inadmissible. Fixing the rewarding assessment works.
+- **Measurements.** Following `scripts.audit.imports` over the authored modules,
+  the implementation relation has no project imports. The static compilation
+  closure has 35 modules including its root and zero Analysis modules.
+  The corresponding analytic closure has 68 modules, 14 in Analysis. The default umbrella, Core, Protocol and
+  the Analysis umbrella each include zero compilation modules. The analytic
+  client uses pointwise consistency from Analysis, which a single static
+  umbrella cannot import under the dependency audit.
+- **Outcome.** Adopt the two opt-in roots and one implementation relation
+  ([D93](decisions/D93-strategic-compilation.md)). Keep the profile-local
+  deviation arguments and pure embedding in Core. Require separate fidelity
+  evidence to compose authentic intermediate decisions.

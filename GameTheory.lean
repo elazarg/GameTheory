@@ -11,7 +11,8 @@ core; `GameTheory.Epistemic` is the partition and knowledge branch;
 `GameTheory.Evolutionary` is the static ESS/NSS branch; `GameTheory.Finite` is
 the executable rational frontend and its correctness layer.
 
-Several roots are deliberately opt-in. `GameTheory.Analysis` carries audited
+Several roots are deliberately opt-in. `GameTheory.Compilation` covers
+strategic implementation and uniform strategy translations. `GameTheory.Analysis` carries audited
 fixed-point and topology dependencies; `GameTheory.Cooperative`,
 `GameTheory.Congestion`, `GameTheory.Mechanism`, `GameTheory.Repeated`, and
 `GameTheory.Stochastic` expose domain families; and the encodings under

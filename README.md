@@ -52,6 +52,8 @@ family's assumptions out of the basic one:
 | Pure and mixed games, preferences, Nash, CE/CCE, Bayesian games, welfare, learning foundations | `GameTheory.Core` |
 | Protocol execution, histories, information, assessment, SPE, backward induction | `GameTheory.Protocol` |
 | Finite pure-Nash enumeration and checked rational algorithms | `GameTheory.Finite.Algorithm`, `GameTheory.Finite.Correctness` |
+| Strategic implementation, mixture and utility simulations, composition | `GameTheory.Compilation` |
+| Sequential implementation with prescribed decisions and observations | `GameTheory.Analysis.Compilation` |
 | Mixed-Nash existence, minimax, refinements, approachability, convergence | `GameTheory.Analysis` |
 | Single-parameter envelopes, interim payments, and independent-type revenue equivalence | `GameTheory.Analysis.RevenueEquivalence` |
 | Discrete probability, DAGs, online learning, discounted sums, reusable geometry | `GameTheory.Math` |
@@ -152,6 +154,9 @@ conditioning, and guarded expectation for ordinary Mathlib `PMF` laws.
 `GameTheory.Core` owns static forms, utility,
 deviations, preferences, and solution concepts. `GameTheory.Protocol` owns the
 single execution and behavioral-policy semantics the sequential languages share.
+The two compilation roots are opt-in. Their common relation requires one
+target equilibrium to match the source observation and the specified fidelity,
+which can include decisions at unreached information sets.
 `GameTheory.Analysis` owns analytic existence and convergence arguments and is
 the only root allowed to import the external fixed-point library. Architecture
 audits check these project dependency boundaries.

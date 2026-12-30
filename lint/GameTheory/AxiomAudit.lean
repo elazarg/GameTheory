@@ -78,6 +78,7 @@ import all GameTheory.Analysis.Protocol.PMFSequentialTest
 import all GameTheory.Analysis.Protocol.RestrictionExtensionTest
 import all GameTheory.Analysis.Protocol.SequentialExistenceBoundaryTest
 import all GameTheory.Analysis.Protocol.SequentialExistenceTest
+import all GameTheory.Analysis.Compilation.SequentialIncentiveTransferTest
 import all GameTheory.Analysis.Protocol.SequentialOneShotTest
 import all GameTheory.Analysis.Protocol.SubgameLocalizationTest
 import all GameTheory.Analysis.Protocol.SupportedChoicesTest
@@ -373,6 +374,7 @@ import all GameTheory.Tests.RuralHospitalsBlocking
 import all GameTheory.Tests.RuralHospitalsTies
 import all GameTheory.Tests.May
 import all GameTheory.Tests.MixedPotential
+import all GameTheory.Tests.ImplementationFidelity
 import all GameTheory.Tests.MixtureSimulation
 import all GameTheory.Tests.Monitoring
 import all GameTheory.Tests.MonitoringEquilibrium

@@ -9,7 +9,7 @@ improves on the incumbent, and the source equilibrium transfers. Under the
 integrability-guarded preference the same action blocked the transfer.
 -/
 
-public import GameTheory.Core.MixtureSimulation
+public import GameTheory.Compilation.MixtureSimulation
 public import GameTheory.Experimental.PostArchitecture.PMFStaticGate
 
 @[expose] public section

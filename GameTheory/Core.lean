@@ -16,9 +16,8 @@ or external fixed-point dependency. Mathlib's canonical probability operations
 bring their own analytic prerequisites; game-theoretic existence results live
 above Core.
 
-Uniform utility-transfer certificates and their mixture bridge are stable
-opt-in leaves: `Core.UtilitySimulation` and `Core.MixtureUtilitySimulation`.
-The direct profile-local transfer theorems are included here.
+Core includes direct profile-local transfer theorems and the pure embedding.
+Import `GameTheory.Compilation` for uniform strategy translations and their composition.
 -/
 
 public import GameTheory.Core.PseudoNashCoalition
@@ -48,10 +47,10 @@ public import GameTheory.Core.UtilityInvariance
 public import GameTheory.Core.Approximate
 public import GameTheory.Core.CoalitionEquilibrium
 public import GameTheory.Core.UtilityTransfer
-public import GameTheory.Core.MixtureSimulationComposition
+public import GameTheory.Core.MixtureTransfer
 public import GameTheory.Core.Potential
 public import GameTheory.Core.Mixed
-public import GameTheory.Core.MixedSimulation
+public import GameTheory.Core.PureEmbedding
 public import GameTheory.Core.TremblingHand
 public import GameTheory.Core.MixedImprovement
 public import GameTheory.Core.MixedPotential

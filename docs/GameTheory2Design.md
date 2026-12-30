@@ -1248,16 +1248,19 @@ Expected-utility preservation is a theorem derived from payoff-law
 preservation, not a new structure. Do not create `EUMorphism`.
 
 EXP-120/D60 admits two scoped exceptions to the theorem-only transformation
-surface: `GameForm.MixtureSimulationOn` for finite-mixture deviation laws and
+surface: `GameForm.MixtureSimulationOn` for PMF-mixture deviation laws and
 `GameForm.UtilitySimulation` for coalition-indexed deviation coverage. Their
 fields add the noninvertible deviation obligations absent from honest-law or
 utility equality. Direct profile-local theorems remain public, and MAID pruning
 uses them through `Core.UtilityTransfer`. The measured cold utility cost
 narrows the uniform record and its bridge to explicit stable imports, absent
 from the default Core root. Restricted composition explicitly checks support
-coverage; no
-generic adequacy hierarchy, arbitrary-preference transfer, or CE/CCE transfer
-is implied. `IsεGroupNash` specializes the sole `IsEquilibrium` predicate and
+coverage. EXP-187/[D93](decisions/D93-strategic-compilation.md) places both
+uniform simulations in `GameTheory.Compilation`. The common implementation relation
+requires one candidate for fidelity, observation equality and equilibrium.
+An explicit relation may select a different implementation for each
+equilibrium. Generic adequacy, arbitrary-preference transfer and CE/CCE
+transfer all require additional hypotheses. `IsεGroupNash` specializes the sole `IsEquilibrium` predicate and
 excludes empty coalitions in its deviator type.
 
 Not every form homomorphism preserves Nash: target deviations may not lift to
@@ -1469,10 +1472,12 @@ Use separate dependency roots, not only directories:
 ```text
 GameTheory.Core          static foundations and foundational social/coalitional theory
 GameTheory.Protocol      transition/information semantics and execution
+GameTheory.Compilation   opt-in implementation and uniform strategy translations
 GameTheory.Finite        executable rational frontend
 GameTheory.Languages     stable language syntax and compilers
 GameTheory.Analysis      fixed points, LP, minimax, existence
   ├─ Protocol            one-way analytic bridge over stable assessments
+  ├─ Compilation         opt-in implementation of sequential games
   ├─ Repeated            one-way analytic bridge over stable repeated play
   └─ Learning            one-way quantitative bridge over finite self-play
 GameTheory.Repeated      stable stagewise and finite-prefix repeated-game theory
@@ -1488,6 +1493,8 @@ The exact number of Lake packages/targets is an implementation question, but
 the following dependency properties are mandatory:
 
 - Core does not import project Analysis, the fixed-point dependency, LP, or a language;
+- EXP-187/D93 keeps both compilation roots out of ordinary imports. The
+  analytic compilation root can import the static one.
 - syntax modules do not import solution concepts;
 - stable packages do not import Frontier;
 - no stable or Frontier package imports Challenges;

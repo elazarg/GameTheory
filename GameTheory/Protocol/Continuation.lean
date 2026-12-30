@@ -17,7 +17,7 @@ do not supply that coverage. No new equilibrium predicate or evaluator is used.
 
 public import GameTheory.Protocol.Strategic
 public import GameTheory.Protocol.SubgamePerfect
-public import GameTheory.Core.MixtureSimulation
+public import GameTheory.Core.MixtureTransfer
 
 @[expose] public section
 

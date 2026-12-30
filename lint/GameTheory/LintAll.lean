@@ -59,6 +59,9 @@ import all GameTheory.Analysis.Protocol.BehavioralBayes
 import all GameTheory.Analysis.Protocol.BehavioralContinuity
 import all GameTheory.Analysis.Protocol.BehavioralConvergence
 import all GameTheory.Analysis.Protocol.BehavioralTerminalConvergence
+import all GameTheory.Analysis.Compilation
+import all GameTheory.Analysis.Compilation.Sequential
+import all GameTheory.Analysis.Compilation.SequentialIncentiveTransfer
 import all GameTheory.Analysis.Protocol.BeliefTransport
 import all GameTheory.Analysis.Protocol.CounterfactualDecomposition
 import all GameTheory.Analysis.Protocol.ConditionalPBE
@@ -127,6 +130,14 @@ import all GameTheory.Cooperative.Matching.SortedLift
 import all GameTheory.Cooperative.Matching.RuralHospitals
 import all GameTheory.Cooperative.Matching.Transpose
 import all GameTheory.Cooperative.ShapleyShubik
+import all GameTheory.Compilation
+import all GameTheory.Compilation.Implementation
+import all GameTheory.Compilation.MixedSimulation
+import all GameTheory.Compilation.MixtureSimulation
+import all GameTheory.Compilation.MixtureSimulationComposition
+import all GameTheory.Compilation.MixtureUtilitySimulation
+import all GameTheory.Compilation.Nash
+import all GameTheory.Compilation.UtilitySimulation
 import all GameTheory.Core
 import all GameTheory.Core.Approximate
 import all GameTheory.Core.Arrow
@@ -152,12 +163,10 @@ import all GameTheory.Core.Learning
 import all GameTheory.Core.MatrixGame
 import all GameTheory.Core.May
 import all GameTheory.Core.Mixed
+import all GameTheory.Core.MixtureTransfer
+import all GameTheory.Core.PureEmbedding
 import all GameTheory.Core.MixedImprovement
 import all GameTheory.Core.MixedPotential
-import all GameTheory.Core.MixedSimulation
-import all GameTheory.Core.MixtureSimulation
-import all GameTheory.Core.MixtureSimulationComposition
-import all GameTheory.Core.MixtureUtilitySimulation
 import all GameTheory.Core.Potential
 import all GameTheory.Core.Preference
 import all GameTheory.Core.PseudoNash
@@ -176,7 +185,6 @@ import all GameTheory.Core.Transform
 import all GameTheory.Core.TremblingHand
 import all GameTheory.Core.Utility
 import all GameTheory.Core.UtilityInvariance
-import all GameTheory.Core.UtilitySimulation
 import all GameTheory.Core.UtilityTransfer
 import all GameTheory.Core.VNM
 import all GameTheory.Core.Welfare

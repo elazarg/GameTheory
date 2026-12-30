@@ -2,7 +2,8 @@ module
 
 /- Copyright (c) 2026 GameTheory contributors. All rights reserved. -/
 
-public import GameTheory.Core.MixtureUtilitySimulation
+public import GameTheory.Compilation.Nash
+public import GameTheory.Compilation.MixtureUtilitySimulation
 public import GameTheory.Tests.MixtureSimulation
 public import GameTheory.Math.Probability.FiniteUniform
 
@@ -30,6 +31,23 @@ private theorem observed_integrable {Outcome : Type*} (law : PMF Outcome)
   apply payoffIntegrable_of_bounded law _ (C := 2)
   intro outcome
   exact booleanUtility_bound (observe outcome)
+
+/-- The two implementations compose with the actual compiler graph.
+The intermediate game admits a genuine mixed deviation. -/
+theorem compiled_preserves (ε : ℝ) :
+    (source.nashProblem (booleanUtility ∘ sourceObserve) ε (PMF.pure ∘ sourceObserve)).Preserves
+      (target.nashProblem (booleanUtility ∘ targetObserve) ε (PMF.pure ∘ targetObserve))
+      (fun a c => c = second.compileProfile (first.compileProfile a)) := by
+  have left := (first.preserves_iff booleanUtility ε (fun _ _ => trivial)).mpr (by
+    intro a h who b
+    cases who
+    exact (observed_integrable _ middleObserve).hasExpectation)
+  have right := (second.preserves_iff booleanUtility ε (fun _ _ => trivial)).mpr (by
+    intro b h who c
+    cases who
+    exact (observed_integrable _ targetObserve).hasExpectation)
+  exact left.trans_of_fidelity right fun _ _ _ f _ g =>
+    g.trans (congrArg second.compileProfile f)
 
 def firstUtility : UtilitySimulation source middle
     (fun outcome player => booleanUtility (sourceObserve outcome) player)

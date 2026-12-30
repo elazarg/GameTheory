@@ -64,6 +64,19 @@ require "leanprover-community" / "mathlib" @ git "v4.34.1"
         self.write("GameTheory/Core/Fixture.lean", "/- boundary -/ import GameTheory.Analysis.Nash\n")
         self.assert_rejects("Analysis/fixed-point dependency outside Analysis")
 
+    def test_compilation_requires_an_explicit_import(self):
+        for branch in ["", ".Core", ".Protocol", ".Analysis", ".Analysis.Protocol"]:
+            module = tuple(("GameTheory" + branch).split("."))
+            with self.subTest(branch=branch):
+                self.assertIn("opt-in", audit.boundary_violation(
+                    module, ("GameTheory", "Compilation", "Nash")))
+        self.assertIn("opt-in", audit.boundary_violation(
+            ("GameTheory", "Analysis"), ("GameTheory", "Analysis", "Compilation")))
+        self.assertIn("outside Analysis", audit.boundary_violation(
+            ("GameTheory", "Compilation"), ("GameTheory", "Analysis", "Compilation")))
+        self.assertIsNone(audit.boundary_violation(
+            ("GameTheory", "Analysis", "Compilation"), ("GameTheory", "Compilation")))
+
     def test_comments_and_strings_do_not_create_violations(self):
         self.write("GameTheory/Core/Fixture.lean", '''import Mathlib
 /- outer /- axiom -/ import GameTheory.Analysis.Nash -/
