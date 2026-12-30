@@ -57,6 +57,7 @@ family's assumptions out of the basic one:
 | Monomial consistency, one-shot scores and rational assessment certificates | `GameTheory.Analysis.Protocol.Finite` |
 | Bounded charges, observable sanctions and extra actions | `GameTheory.Analysis.Protocol.Enforcement` |
 | Strategic implementation, mixture and utility simulations, composition | `GameTheory.Compilation` |
+| Timed delivery of decisions, with a [worked example](docs/StrategicCompilation.md) | `GameTheory.Analysis.Compilation.Delivery` |
 | Sequential implementation with prescribed decisions and observations | `GameTheory.Analysis.Compilation` |
 | Mixed-Nash existence, minimax, refinements, approachability, convergence | `GameTheory.Analysis` |
 | Single-parameter envelopes, interim payments, and independent-type revenue equivalence | `GameTheory.Analysis.RevenueEquivalence` |
@@ -158,7 +159,7 @@ conditioning, and guarded expectation for ordinary Mathlib `PMF` laws.
 `GameTheory.Core` owns static forms, utility,
 deviations, preferences, and solution concepts. `GameTheory.Protocol` owns the
 single execution and behavioral-policy semantics the sequential languages share.
-The two compilation roots are opt-in. Their common relation requires one
+The two [compilation roots](docs/StrategicCompilation.md) are opt-in. Their common relation requires one
 target equilibrium to match the source observation and the specified fidelity,
 which can include decisions at unreached information sets.
 `GameTheory.Analysis` owns analytic existence and convergence arguments and is

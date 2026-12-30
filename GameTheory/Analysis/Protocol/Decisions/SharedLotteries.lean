@@ -6,8 +6,7 @@ public import GameTheory.Analysis.LocalChoiceFixedPoint
 public import GameTheory.Analysis.Protocol.AssessmentCompactness
 public import GameTheory.Analysis.Protocol.BehavioralContinuity
 public import GameTheory.Analysis.Protocol.ExtensiveFormPerfection
-public import GameTheory.Analysis.Protocol.RestrictionIncentives
-public import GameTheory.Analysis.Protocol.SequentialLimits
+public import GameTheory.Analysis.Protocol.Decisions.OneShotValue
 public import GameTheory.Math.Probability.FiniteUniform
 
 @[expose] public section
@@ -38,69 +37,6 @@ open ExecutionProtocol Math.Probability Filter
 
 variable {ι : Type*} [DecidableEq ι] {E : ExecutionProtocol ι} [E.FiniteMovers]
   {N : InformationModel E} [∀ i, DecidableEq (N.InfoState i)]
-
-/-- What the player gains at a site by using another law there once. -/
-def BehavioralAssessment.gain (assessment : N.BehavioralAssessment)
-    (ends : E.WellFoundedHistories) (payoff : ι → E.History → ℝ) {i : ι}
-    (site : N.InformationSite i) (law : PMF (N.Choice i site.1)) : ℝ :=
-  (assessment.continuationContext ends site (payoff i)).value
-      ((assessment.strategy i).withLaw site.1 law) -
-    (assessment.continuationContext ends site (payoff i)).value (assessment.strategy i)
-
-/-- Gains are continuous in the assessment and in the law. -/
-theorem BehavioralAssessmentConvergesPointwise.gain [Finite E.History]
-    {sequence : ℕ → N.BehavioralAssessment} {limit : N.BehavioralAssessment}
-    (converges : BehavioralAssessmentConvergesPointwise sequence limit)
-    (ends : E.WellFoundedHistories) (payoff : ι → E.History → ℝ) {i : ι}
-    (site : N.InformationSite i) {laws : ℕ → PMF (N.Choice i site.1)}
-    {law : PMF (N.Choice i site.1)} (lawsConverge : PMFConvergesPointwise laws law) :
-    Tendsto (fun n => (sequence n).gain ends payoff site (laws n)) atTop
-      (nhds (limit.gain ends payoff site law)) := by
-  let _ : Fintype E.History := Fintype.ofFinite _
-  let total : ℝ := ∑ history : E.History, |payoff i history|
-  have bounded (history : E.History) : |payoff i history| ≤ total :=
-    Finset.single_le_sum (fun other _ => abs_nonneg (payoff i other)) (Finset.mem_univ history)
-  have value (replacement : ℕ → N.BehavioralPolicy i) (target : N.BehavioralPolicy i)
-      (replaced : ∀ decision : N.InformationSite i,
-        PMFConvergesPointwise (fun n => replacement n decision.1) (target decision.1)) :=
-    N.continuationContext_value_tendsto_of_bounded_terminal ends
-      (fun j decision => converges.strategy j decision) i site (converges.belief i site)
-      replaced (payoff i) total ((abs_nonneg _).trans (bounded E.initHistory))
-      (fun final _ => bounded final)
-  refine (value _ _ fun decision => ?_).sub (value _ _ (converges.strategy i))
-  by_cases same : decision = site
-  · subst decision
-    simpa only [BehavioralPolicy.withLaw_self] using lawsConverge
-  · have different : decision.1 ≠ site.1 := fun equal => same (Subtype.ext equal)
-    simpa only [BehavioralPolicy.withLaw_of_ne _ _ _ different] using
-      converges.strategy i decision
-
-/-- Drawing a law first is a lottery over its gains. -/
-theorem BehavioralAssessment.gain_bind [Finite E.History] (remembers : N.DecisionRecall)
-    (assessment : N.BehavioralAssessment) (ends : E.WellFoundedHistories)
-    (payoff : ι → E.History → ℝ) {i : ι} (site : N.InformationSite i) {α : Type*} [Finite α]
-    (lottery : PMF α) (law : α → PMF (N.Choice i site.1)) :
-    assessment.gain ends payoff site (lottery.bind law) =
-      expect lottery fun option => assessment.gain ends payoff site (law option) := by
-  have _ : Finite (N.Choice i site.1) :=
-    let _ := Fintype.ofFinite E.History
-    N.finite_choice_of_played (N.site_mem_playedInformation site)
-  have linear (law : PMF (N.Choice i site.1)) :=
-    assessment.continuationContext_withLaw_eq_expect remembers.actsOnceWhereItMatters ends site
-      (assessment.strategy i) law (payoff i)
-  have finite (value : α → ℝ) : PayoffIntegrable lottery value := payoffIntegrable_of_finite _ _
-  simp only [gain]
-  rw [expect_sub (finite _) (finite _), expect_constant]
-  refine congrArg (· - _) ?_
-  rw [linear, expect_bind_tower _ _ _ (payoffIntegrable_of_finite _ _)]
-  simp only [linear]
-
-/-- A player gains nothing by what it does anyway. -/
-theorem BehavioralAssessment.gain_strategy (assessment : N.BehavioralAssessment)
-    (ends : E.WellFoundedHistories) (payoff : ι → E.History → ℝ) {i : ι}
-    (site : N.InformationSite i) :
-    assessment.gain ends payoff site (assessment.strategy i site.1) = 0 := by
-  rw [gain, BehavioralPolicy.withLaw_eq_self, sub_self]
 
 /-- Nearby lotteries give nearby laws. -/
 def LotteryContinuous {Key Way α : Type*} (law : (Key → PMF Way) → PMF α) : Prop :=
@@ -291,7 +227,8 @@ theorem exists_shared_lottery_completion (remembers : N.DecisionRecall)
     simp only [↓reduceIte]
     by_cases decision : N.IsDecisionInfo agent.1 agent.2.1
     · simp only [decision, ↓reduceDIte]
-      refine ((assess n (weights n)).gain_bind remembers ends payoff ⟨agent.2.1, decision⟩
+      refine ((assess n (weights n)).gain_bind remembers.actsOnceWhereItMatters ends payoff
+        ⟨agent.2.1, decision⟩
         (weights n (own agent)) (law n (weights n) agent)).symm.trans ?_
       exact (congrArg _ (at' n (weights n) agent).symm).trans
         ((assess n (weights n)).gain_strategy ends payoff ⟨agent.2.1, decision⟩)
