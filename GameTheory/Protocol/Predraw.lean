@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Predrawing one participant
 
@@ -14,6 +16,7 @@ infinite support, and its witness is not uniform across opponent profiles.
 -/
 
 public import GameTheory.Protocol.Information
+public import GameTheory.Protocol.FiniteInformation
 public import GameTheory.Protocol.PolicyRandomization
 public import GameTheory.Math.Probability.FiniteSampling
 
@@ -211,17 +214,15 @@ theorem runBehavioralFrom_predrawOneOn
       exact bindOnSupport_congr _ fun target realized =>
         hcontinuation choice hchoice draw target realized
 
-omit [DecidableEq ι] in
-/-- Finite local choice supports and finite transition supports keep each
-bounded behavioral history law finitely supported, even when the state and
-information carriers are infinite. -/
-theorem runBehavioralFrom_support_finite_of_finite_branching
+omit [Fintype ι] [DecidableEq ι] in
+/-- A bounded run has finite support when only finitely many players move
+at each step and local choices and transitions have finite support along
+legal histories. Unreachable states may branch arbitrarily. -/
+theorem runBehavioralFrom_support_finite_of_finite_branching [E.FiniteMovers]
     (profile : Profile M.behavioralSignature) (fuel : ℕ) (start : E.History)
     (hchoices : ∀ history : E.History, ¬ E.terminal history.state → ∀ i,
       (profile i (M.infoOf i history.trace)).support.Finite)
-    (hsteps : ∀ {state : E.State}
-      (draw : { joint : ∀ i, Option (E.Action i) // E.Legal state joint }),
-      (E.step state draw).support.Finite) :
+    (hsteps : E.FiniteTransitions) :
     (M.runBehavioralFrom profile fuel start).support.Finite := by
   induction fuel generalizing start with
   | zero =>
@@ -236,17 +237,15 @@ theorem runBehavioralFrom_support_finite_of_finite_branching
         PMF.support_bind]
       have hjoint :
           (M.behavioralJoint profile start.trace hterm).support.Finite := by
-        have hdraws :
-            (independentProduct (fun i => profile i (M.infoOf i start.trace))).support.Finite :=
-          (Set.Finite.pi' fun i => hchoices start (fun h => hterm h) i).subset
-            (fun draws hdraws =>
-              (independentProduct_support_iff _ draws).1 hdraws)
-        rw [InformationModel.behavioralJoint_eq_independentProduct, PMF.support_map]
-        exact hdraws.image _
+        rw [InformationModel.behavioralJoint, finitaryProduct, PMF.support_map, PMF.support_map]
+        refine Set.Finite.image _ (Set.Finite.image _ ?_)
+        apply (Set.Finite.pi' fun i : E.movers start.state => hchoices start hterm i.1).subset
+        intro draws supported
+        exact (independentProduct_support_iff _ draws).mp supported
       apply hjoint.biUnion
-      intro draw hdraw
+      intro draw _
       rw [PMF.support_bindOnSupport]
-      apply (hsteps draw).biUnion'
+      apply (hsteps start hterm draw).biUnion'
       intro target htarget
       exact ih (start.extend draw.2 htarget)
 
@@ -264,7 +263,7 @@ theorem behavioralSupportSitesFrom_finite_of_finite_branching
   have hrun (elapsed : ℕ) (hbound : elapsed ≤ fuel) :
       (M.runBehavioralFrom profile elapsed start).support.Finite :=
     M.runBehavioralFrom_support_finite_of_finite_branching profile elapsed start
-      hchoices hsteps
+      hchoices (fun _ _ draw => hsteps draw)
   have hunion :
       (⋃ elapsed ∈ Set.Iic fuel,
         (M.runBehavioralFrom profile elapsed start).support.image

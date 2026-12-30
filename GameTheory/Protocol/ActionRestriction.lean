@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Structural action restrictions between execution protocols
 
@@ -56,6 +58,14 @@ theorem runBehavioralFrom_succ_localStep [E.FiniteMovers]
     simp only [behavioralJoint, legalJointOfChoices, PMF.bind_map,
       Function.comp_def, localStep, dite_eq_right stopped,
       PMF.bind_bind, bindOnSupport_bind, PMF.pure_bind]
+
+/-- Reindexing a legal choice along an equality of information values preserves
+the action it spells. -/
+theorem choice_cast_val {who : ι} {first second : M.InfoState who}
+    (same : first = second) (sameChoice : M.Choice who first = M.Choice who second)
+    (choice : M.Choice who first) : (Eq.mp sameChoice choice).1 = choice.1 := by
+  subst same
+  rfl
 
 /-- **Action restriction.** Histories, information values and legal choices of
 the smaller protocol embed into the larger one, preserving the initial history,
@@ -120,6 +130,17 @@ def choiceAt (who : ι) (original : E.History) :
     intro first second equal
     apply (restriction.choice who (M.infoOf who original.trace)).injective
     exact transport_injective _ equal
+
+/-- The probability of an embedded choice can be read either at the actual
+history or at the embedded information value. -/
+theorem policy_choiceAt (who : ι) (policy : N.BehavioralPolicy who) (original : E.History)
+    (draw : M.Choice who (M.infoOf who original.trace)) :
+    policy (N.infoOf who (restriction.history original).trace)
+        (restriction.choiceAt who original draw) =
+      policy (restriction.information who (M.infoOf who original.trace))
+        (restriction.choice who (M.infoOf who original.trace) draw) := by
+  rw [← map_transport policy (restriction.observed who original).symm]
+  exact pmf_map_apply_of_injective _ (transport_injective _) _
 
 /-- A decision site of the smaller protocol remains a decision site of the
 larger one at the embedded information value. -/

@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 public import GameTheory.Math.Probability.Expectation
 public import GameTheory.Math.Probability.ExpectationMap
 public import GameTheory.Math.Probability.Joint
@@ -445,5 +447,10 @@ theorem toReal_toOuterMeasure_bind {α β : Type*} (μ : PMF α) (f : α → PMF
   rw [PMF.toOuterMeasure_bind_apply, ENNReal.tsum_toReal_eq fun a =>
     ENNReal.mul_ne_top (μ.apply_ne_top a) (outerMeasure_ne_top (f a) event)]
   simp only [ENNReal.toReal_mul, expect]
+
+/-- On a finite carrier the tower rule needs no integrability premise. -/
+theorem expect_bind_of_finite {α β : Type*} [Finite β] (p : PMF α) (q : α → PMF β)
+    (f : β → ℝ) : expect (p.bind q) f = expect p (fun a => expect (q a) f) :=
+  expect_bind_tower p q f (payoffIntegrable_of_finite _ _)
 
 end GameTheory.Math.Probability

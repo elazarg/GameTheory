@@ -1,5 +1,7 @@
 module
 
+/- Copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Incentive implication without law matching, and through coupled utilities
 
@@ -8,14 +10,16 @@ against certain failure, although no mixture of the source's prescribed law is
 the target's prescribed law.
 
 When two players' utilities sum to zero at each outcome, the second player
-preferring `false` to `true` is implied by the first preferring `true` to
-`false`. The two incentive differences lie on different player coordinates and
+prefers `false` to `true` exactly when the first prefers `true` to `false`.
+The two incentive differences lie on different player coordinates and
 become equal only after projection onto the zero-sum class. Without that
 restriction the implication fails, and a separating utility exhibits it.
 -/
 
 public import GameTheory.Analysis.IncentiveCone
+public import GameTheory.Math.Probability.FiniteUniform
 public import GameTheory.Math.Probability.Mixture
+public import GameTheory.Math.Probability.Support
 
 @[expose] public section
 
@@ -33,6 +37,11 @@ def source : Unit → IncentiveComparison Bool :=
 
 /-- A fair coin between success and failure. -/
 def fair : PMF Bool := mix (1 / 2) (by norm_num) (by norm_num) (PMF.pure true) (PMF.pure false)
+
+theorem fair_eq_uniformLaw : fair = uniformLaw Bool := by
+  apply pmf_ext_toReal
+  intro outcome
+  cases outcome <;> norm_num [fair, mix_apply_toReal, uniformLaw_apply, ENNReal.toReal_inv]
 
 /-- A fair success chance against certain failure. -/
 def target : IncentiveComparison Bool := ⟨fair, PMF.pure false⟩
@@ -105,20 +114,31 @@ theorem firstPrefersTrue_mem_coneWithin :
   exact IncentiveComparison.projected_difference_mem_coneWithin zeroSumUtilities
     secondPrefersFalse ()
 
-/-- Without the coupling the implication fails: rewarding the first player for
-`false` and ignoring the second player satisfies the source and violates the
-target. -/
+/-- Each zero-sum utility respects either both comparisons or neither. -/
+theorem holds_iff_of_zeroSum (utility : zeroSumUtilities) :
+    (secondPrefersFalse ()).Holds (WithLp.ofLp utility.val) ↔
+      firstPrefersTrue.Holds (WithLp.ofLp utility.val) := by
+  rw [IncentiveComparison.holds_iff_inner_projected zeroSumUtilities _ utility,
+    IncentiveComparison.holds_iff_inner_projected zeroSumUtilities _ utility,
+    projected_differences_equal]
+
+/-- Reward the first player for `false` and ignore the second player's coordinate. -/
+def separatingUtility (coordinate : Coordinate) : ℝ :=
+  if coordinate = (0, false) then 1 else 0
+
+theorem unrestricted_source_holds : (secondPrefersFalse ()).Holds separatingUtility := by
+  rw [IncentiveComparison.holds_iff]
+  simp [secondPrefersFalse, separatingUtility, expect_pure]
+
+theorem unrestricted_target_fails : ¬ firstPrefersTrue.Holds separatingUtility := by
+  rw [IncentiveComparison.holds_iff]
+  norm_num [firstPrefersTrue, separatingUtility, expect_pure]
+
+/-- Without the coupling the implication fails at the separating utility. -/
 theorem firstPrefersTrue_not_mem_cone :
     firstPrefersTrue.difference ∉ IncentiveComparison.cone secondPrefersFalse := by
   rw [IncentiveComparison.mem_cone_iff]
   intro hpreserves
-  let utility : Coordinate → ℝ := fun outcome => if outcome = (0, false) then 1 else 0
-  have hsource : ∀ index, (secondPrefersFalse index).Holds utility := by
-    intro index
-    rw [IncentiveComparison.holds_iff]
-    simp [secondPrefersFalse, utility, expect_pure]
-  have htarget := (IncentiveComparison.holds_iff _ _).1 (hpreserves utility hsource)
-  simp [firstPrefersTrue, utility, expect_pure] at htarget
-  linarith
+  exact unrestricted_target_fails (hpreserves separatingUtility fun _ => unrestricted_source_holds)
 
 end GameTheory.Analysis.IncentiveConeTest

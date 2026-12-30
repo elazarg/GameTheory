@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 Copyright (c) 2026 GameTheory contributors. All rights reserved.
 Released under the Apache 2.0 license as described in the file LICENSE.
@@ -215,5 +217,14 @@ theorem bind_mix_pure {α : Type u} (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) (μ 
     rw [← PMF.bind_apply, PMF.bind_pure]
   simp only [PMF.bind_apply, mix_apply, mul_add, tsum_add, ENNReal.tsum_mul_right,
     PMF.tsum_coe, one_mul, mul_left_comm _ (ENNReal.ofReal (1 - t)), ENNReal.tsum_mul_left, pure]
+
+/-- A mixture is supported inside the union of its components' supports. -/
+theorem support_mix_subset {α : Type*} (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) (μ ν : PMF α) :
+    (mix t h0 h1 μ ν).support ⊆ μ.support ∪ ν.support := by
+  intro value member
+  by_contra neither
+  simp only [Set.mem_union, PMF.mem_support_iff, not_or, not_not] at neither
+  rw [PMF.mem_support_iff, mix_apply] at member
+  simp [neither.1, neither.2] at member
 
 end GameTheory.Math.Probability

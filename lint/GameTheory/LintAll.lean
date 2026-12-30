@@ -595,5 +595,19 @@ import all GameTheory.Analysis.Protocol.UniformPolicyLimit
 import all GameTheory.Analysis.Protocol.LocalSimulationLimit
 import all GameTheory.Analysis.Protocol.CopiedSiteCompletion
 import all GameTheory.Analysis.Protocol.LocalDeviationBounds
+import all GameTheory.Core.UtilityComparison
+import all GameTheory.Math.Probability.ActionSplitting
+import all GameTheory.Math.Probability.FiniteObservation
+import all GameTheory.Math.Probability.FiniteRational
+import all GameTheory.Math.Probability.ObservedChoice
+import all GameTheory.Math.Probability.ObservedPath
+import all GameTheory.Math.Probability.OptionalDomination
+import all GameTheory.Math.Probability.PosteriorReward
+import all GameTheory.Math.Probability.TotalVariation
+import all GameTheory.Math.Transfers
+import all GameTheory.Protocol.JointDistribution
+import all GameTheory.Protocol.MenuRestriction
+import all GameTheory.Protocol.SingleStep
+import all GameTheory.Protocol.StateHistory
 
 @[expose] public section

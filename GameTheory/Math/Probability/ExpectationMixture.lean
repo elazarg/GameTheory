@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 public import GameTheory.Math.Probability.ExpectationAlgebra
 public import GameTheory.Math.Probability.Mixture
 
@@ -121,5 +123,11 @@ theorem bind_mix_expect {α β : Type*} (μ : PMF α)
       rw [← expect_ofReal_tsum μ weight hw h0,
         ← expect_ofReal_tsum μ (fun a => 1 - weight a) hc hc0, hcomp]
     _ = _ := by ring
+
+/-- On a finite carrier the mixture rule needs no integrability premise. -/
+theorem expect_mix_of_finite {α : Type*} [Finite α] (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1)
+    (μ ν : PMF α) (f : α → ℝ) :
+    expect (mix t h0 h1 μ ν) f = t * expect μ f + (1 - t) * expect ν f :=
+  expect_mix t h0 h1 μ ν f (payoffIntegrable_of_finite _ _) (payoffIntegrable_of_finite _ _)
 
 end GameTheory.Math.Probability

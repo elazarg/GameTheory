@@ -424,6 +424,14 @@ import all GameTheory.Tests.UtilityTransferComparison
 import all GameTheory.Tests.VNM
 import all GameTheory.Tests.Welfare
 import all GameTheory.Tests.ZermeloMenus
+import all GameTheory.Analysis.IncentiveSimulationTest
+import all GameTheory.Tests.ComponentCommunication
+import all GameTheory.Tests.ForwardPathCoherence
+import all GameTheory.Tests.MonitoredSignaling
+import all GameTheory.Tests.OptionalDomination
+import all GameTheory.Tests.SignedKernelPullback
+import all GameTheory.Tests.TotalVariation
+import all GameTheory.Tests.ZeroSumOutcomeDistributions
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 

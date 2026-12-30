@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Pointwise convergence of discrete probability laws
 
@@ -537,5 +539,27 @@ theorem PMFConvergesPointwise.of_mix_vanishing {α : Type*}
     ring
   simp only [zero_mul, sub_zero, div_one] at quotient
   exact quotient.congr' (Filter.Eventually.of_forall same)
+
+/-- Mixtures of convergent laws with convergent weights converge. -/
+theorem PMFConvergesPointwise.mix {α : Type*}
+    {weights : ℕ → ℝ} {weight : ℝ} {nonneg : ∀ n, 0 ≤ weights n} {small : ∀ n, weights n ≤ 1}
+    {first : ℕ → PMF α} {law second : PMF α} (along : PMFConvergesPointwise first law)
+    (nonneg' : 0 ≤ weight) (small' : weight ≤ 1) (converges : Tendsto weights atTop (nhds weight)) :
+    PMFConvergesPointwise
+      (fun n => Probability.mix (weights n) (nonneg n) (small n) (first n) second)
+      (Probability.mix weight nonneg' small' law second) := by
+  refine pmfConvergesPointwise_iff_toReal.mpr fun value => ?_
+  simp only [mix_apply_toReal]
+  exact (converges.mul (along.toReal value)).add
+    (((tendsto_const_nhds (x := (1 : ℝ))).sub converges).mul_const _)
+
+theorem PMFConvergesPointwise.mix_right {α : Type*} {weight : ℝ} (nonneg : 0 ≤ weight)
+    (small : weight ≤ 1) (first : PMF α) {second : ℕ → PMF α} {law : PMF α}
+    (along : PMFConvergesPointwise second law) :
+    PMFConvergesPointwise (fun n => Probability.mix weight nonneg small first (second n))
+      (Probability.mix weight nonneg small first law) := by
+  refine pmfConvergesPointwise_iff_toReal.mpr fun value => ?_
+  simp only [mix_apply_toReal]
+  exact tendsto_const_nhds.add ((along.toReal value).const_mul _)
 
 end GameTheory.Math.Probability

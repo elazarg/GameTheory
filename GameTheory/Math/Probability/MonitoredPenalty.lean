@@ -24,6 +24,18 @@ abbrev monitoredPayoff (base : Outcome → ℝ) (observe : Outcome → Observati
     (alarm : Observation → PMF Bool) (penalty : ℝ) (outcome : Outcome) : ℝ :=
   expect (alarm (observe outcome)) (penalizedPayoff (fun _ => base outcome) {true} penalty)
 
+/-- A realized Boolean verdict settles the payoff by subtracting the penalty
+on a true verdict. Its expectation is the monitored payoff. -/
+theorem monitoredPayoff_eq_expect_map (base : Outcome → ℝ) (observe : Outcome → Observation)
+    (alarm : Observation → PMF Bool) (penalty : ℝ) (outcome : Outcome) :
+    monitoredPayoff base observe alarm penalty outcome =
+      expect ((alarm (observe outcome)).map (fun charged =>
+        base outcome - if charged then penalty else 0)) id := by
+  rw [monitoredPayoff, expect_map]
+  apply congrArg (expect _)
+  funext charged
+  cases charged <;> simp [penalizedPayoff]
+
 /-- Expected automatic collection subtracts the penalty times the alarm's probability. -/
 theorem monitoredPayoff_eq (base : Outcome → ℝ) (observe : Outcome → Observation)
     (alarm : Observation → PMF Bool) (penalty : ℝ) :

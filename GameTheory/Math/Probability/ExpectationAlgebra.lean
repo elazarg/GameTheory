@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 public import GameTheory.Math.Probability.ExpectationComposition
 
 @[expose] public section
@@ -247,5 +249,28 @@ theorem exists_expect_le_support {α : Type*} (law : PMF α)
     (expect law value) hvalue (fun a ha => (hlt a ha).le) rfl
   obtain ⟨a, ha⟩ := law.support_nonempty
   exact (ne_of_lt (hlt a ha)) (heq a ha)
+
+/-- On a finite carrier expectation is additive without integrability premises. -/
+theorem expect_add_of_finite {α : Type*} [Finite α] (μ : PMF α) (f g : α → ℝ) :
+    expect μ (fun a => f a + g a) = expect μ f + expect μ g :=
+  expect_add (payoffIntegrable_of_finite _ _) (payoffIntegrable_of_finite _ _)
+
+/-- A constant factor on the right leaves the expectation. -/
+theorem expect_mul_const {α : Type*} (μ : PMF α) (f : α → ℝ) (c : ℝ) :
+    expect μ (fun a => f a * c) = expect μ f * c := by
+  simp_rw [mul_comm _ c]
+  rw [expect_const_mul, mul_comm]
+
+theorem expect_affine {α : Type*} [Finite α] (law : PMF α) (f : α → ℝ)
+    (scale shift : ℝ) :
+    expect law (fun a => scale * f a + shift) = scale * expect law f + shift := by
+  rw [expect_add_of_finite, expect_const_mul, expect_constant]
+
+/-- If no action beats the average, every action in use attains it. -/
+theorem eq_expect_of_le {α : Type*} [Finite α] {law : PMF α} {f : α → ℝ}
+    (best : ∀ a ∈ law.support, f a ≤ expect law f) {a : α} (used : a ∈ law.support) :
+    f a = expect law f :=
+  expect_eq_const_of_le_on_support law f (expect law f)
+    (payoffIntegrable_of_finite _ _) best rfl a used
 
 end GameTheory.Math.Probability

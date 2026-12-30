@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 Copyright (c) 2026 GameTheory contributors. All rights reserved.
 Released under the Apache 2.0 license as described in the file LICENSE.
@@ -303,5 +305,119 @@ theorem bind_bindOnSupport_comm {α β γ : Type*} (μ : PMF α) (ν : PMF β)
       apply bindOnSupport_congr
       intro b hb
       exact PMF.bindOnSupport_eq_bind μ _
+
+variable {α β γ δ : Type*}
+
+open Classical in
+/-- The real mass of a point law. -/
+theorem toReal_pure_apply (b a : α) : ((PMF.pure b) a).toReal = if a = b then 1 else 0 := by
+  rw [PMF.pure_apply]
+  split_ifs <;> simp
+
+/-- The real atom masses of a law on a finite carrier sum to one. -/
+theorem pmf_sum_toReal_eq_one [Fintype α] (μ : PMF α) : ∑ a, (μ a).toReal = 1 := by
+  have total := μ.tsum_coe
+  rw [tsum_fintype] at total
+  rw [← ENNReal.toReal_sum fun a _ => μ.apply_ne_top a, total, ENNReal.toReal_one]
+
+/-- A constant pushforward is the point law. Mathlib states this for the
+constant-function combinator, which `simp` does not match against a literal
+`fun _ => b`. -/
+theorem pmf_map_fun_const (μ : PMF α) (b : β) : μ.map (fun _ => b) = PMF.pure b :=
+  PMF.map_const μ b
+
+/-- Laws that agree on what is read agree on everything that can be told from it. -/
+theorem map_congr_of_factors {law law' : PMF α} (read : α → β) (tell : α → γ)
+    (same : law.map read = law'.map read) (factors : ∀ {a b}, read a = read b → tell a = tell b) :
+    law.map tell = law'.map tell := by
+  obtain ⟨a, _⟩ := law.support_nonempty
+  have through : Function.extend read tell (fun _ => tell a) ∘ read = tell :=
+    funext fun b => Function.FactorsThrough.extend_apply (fun _ _ => factors) _ b
+  rw [← through, ← PMF.map_comp, ← PMF.map_comp, same]
+
+/-- An atom has zero real mass exactly when it lies outside the support. -/
+theorem pmf_toReal_eq_zero_iff {μ : PMF α} {a : α} : (μ a).toReal = 0 ↔ a ∉ μ.support := by
+  rw [ENNReal.toReal_eq_zero_iff, or_iff_left (μ.apply_ne_top a), PMF.apply_eq_zero_iff]
+
+/-- When only one supported branch can produce an outcome, the outcome's mass
+is that branch's mass times its conditional mass. -/
+theorem bind_apply_of_unique_branch (law : PMF α) (branch : α → PMF β)
+    (outcome : β) (selected : α)
+    (unique : ∀ value ∈ law.support, outcome ∈ (branch value).support → value = selected) :
+    (law.bind branch) outcome = law selected * branch selected outcome := by
+  rw [PMF.bind_apply, tsum_eq_single selected]
+  intro value different
+  by_cases supported : value ∈ law.support
+  · have absent : outcome ∉ (branch value).support := fun present =>
+      different (unique value supported present)
+    rw [(PMF.apply_eq_zero_iff _ _).mpr absent, mul_zero]
+  · rw [(PMF.apply_eq_zero_iff _ _).mpr supported, zero_mul]
+
+/-- Support-dependent binds transport across equality of their source laws
+when corresponding branches agree. -/
+theorem bindOnSupport_congr_measure {μ ν : PMF α} (same : μ = ν)
+    (f : ∀ a ∈ μ.support, PMF β) (g : ∀ a ∈ ν.support, PMF β)
+    (agree : ∀ a ha hb, f a ha = g a hb) :
+    μ.bindOnSupport f = ν.bindOnSupport g := by
+  subst ν
+  exact bindOnSupport_congr μ fun a ha => agree a ha ha
+
+/-- A support-dependent continuation after a pushforward can instead be
+evaluated at each original draw. The pushforward need not be injective. -/
+theorem bindOnSupport_map {γ : Type*} (law : PMF α) (f : α → β)
+    (next : ∀ value ∈ (law.map f).support, PMF γ) :
+    (law.map f).bindOnSupport next = law.bindOnSupport fun value supported =>
+      next (f value) (by rw [PMF.support_map]; exact ⟨value, supported, rfl⟩) := by
+  classical
+  obtain ⟨someValue, someSupported⟩ := (law.map f).support_nonempty
+  let total : β → PMF γ := fun value =>
+    if supported : value ∈ (law.map f).support then next value supported
+    else next someValue someSupported
+  have agrees : ∀ value (supported : value ∈ (law.map f).support),
+      next value supported = total value := by
+    intro value supported
+    simp only [total, supported, ↓reduceDIte]
+  rw [bindOnSupport_eq_bind_of_eq_on_support _ agrees, PMF.bind_map]
+  symm
+  apply bindOnSupport_eq_bind_of_eq_on_support
+  intro value supported
+  exact agrees (f value) (by rw [PMF.support_map]; exact ⟨value, supported, rfl⟩)
+
+/-- Finitely many finitely supported branches from a finitely supported law
+give a finitely supported mixture. -/
+theorem bind_support_finite {p : PMF α} {f : α → PMF β} (finite : p.support.Finite)
+    (branches : ∀ a ∈ p.support, (f a).support.Finite) : (p.bind f).support.Finite := by
+  rw [PMF.support_bind]
+  exact finite.biUnion branches
+
+/-- Retype a law whose entire support satisfies a predicate. This does not
+condition or renormalize the law. -/
+noncomputable def pmfToSubtype (law : PMF α) {P : α → Prop}
+    (supported : ∀ value ∈ law.support, P value) : PMF {value // P value} :=
+  law.bindOnSupport fun value member => PMF.pure ⟨value, supported value member⟩
+
+@[simp] theorem map_val_pmfToSubtype (law : PMF α) {P : α → Prop}
+    (supported : ∀ value ∈ law.support, P value) :
+    (pmfToSubtype law supported).map Subtype.val = law := by
+  rw [pmfToSubtype, map_bindOnSupport,
+    bindOnSupport_eq_bind_of_eq_on_support _ (g := PMF.pure) fun _ _ => PMF.pure_map _ _,
+    PMF.bind_pure]
+
+theorem map_pmfToSubtype (law : PMF α) {P : α → Prop}
+    (supported : ∀ value ∈ law.support, P value) (f : α → β) :
+    (pmfToSubtype law supported).map (fun value => f value.1) = law.map f := by
+  change (pmfToSubtype law supported).map (f ∘ Subtype.val) = law.map f
+  rw [← PMF.map_comp, map_val_pmfToSubtype]
+
+/-- Iterating a kernel after an initial bind is the bind of the iterates. -/
+theorem iterate_bind (kernel : β → PMF β) (count : Nat) (law : PMF α)
+    (start : α → PMF β) :
+    (fun distribution => distribution.bind kernel)^[count] (law.bind start) =
+      law.bind (fun value => (fun distribution => distribution.bind kernel)^[count]
+        (start value)) := by
+  induction count with
+  | zero => rfl
+  | succ count ih =>
+      simp only [Function.iterate_succ_apply', ih, PMF.bind_bind]
 
 end GameTheory.Math.Probability

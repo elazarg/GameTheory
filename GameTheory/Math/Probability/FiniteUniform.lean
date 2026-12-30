@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Uniform probability mass on a finite carrier
 
@@ -44,5 +46,10 @@ theorem uniformLaw_toOuterMeasure_apply {α : Type*} [Fintype α] [Nonempty α]
   simp only [Set.indicator_apply, uniformLaw_apply]
   rw [← Finset.sum_filter]
   simp [div_eq_mul_inv]
+
+/-- Every point of a finite nonempty carrier has real mass one over its size. -/
+theorem toReal_uniformDistribution_apply {α : Type*} [Fintype α] [Nonempty α] (a : α) :
+    ((uniformLaw α) a).toReal = (Fintype.card α : ℝ)⁻¹ := by
+  rw [uniformLaw_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast]
 
 end GameTheory.Math.Probability

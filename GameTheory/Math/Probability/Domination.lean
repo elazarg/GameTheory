@@ -1,5 +1,7 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Probability domination and the stability of conditional laws
 
@@ -213,6 +215,35 @@ theorem prob_bind_ge_mul (source target : PMF α) (factor : ℝ)
   exact mul_expect_le_of_prob_le source target factor dominates _
     (fun _ => ENNReal.toReal_nonneg) (payoffIntegrable_toReal_apply target kernel b)
 
+/-- A common initial law preserves a supported kernel domination factor. -/
+theorem bind_same_initial_domination {α β : Type*} (initial : PMF α)
+    (source target : α → PMF β) (factor : ℝ)
+    (lower : ∀ state ∈ initial.support, ∀ outcome,
+      factor * (source state outcome).toReal ≤ (target state outcome).toReal)
+    (outcome : β) :
+    factor * ((initial.bind source) outcome).toReal ≤
+      ((initial.bind target) outcome).toReal := by
+  rw [toReal_bind_apply, toReal_bind_apply, ← expect_const_mul]
+  exact expect_mono (fun a ha => lower a ha outcome)
+    (payoffIntegrable_const_mul (payoffIntegrable_toReal_apply initial source outcome))
+    (payoffIntegrable_toReal_apply initial target outcome)
+
+/-- Supported kernel domination composes with domination of the initial law. -/
+theorem bind_supported_domination {α β : Type*}
+    (source target : PMF α) (sourceStep targetStep : α → PMF β)
+    (initialFactor stepFactor : ℝ) (initialNonnegative : 0 ≤ initialFactor)
+    (initialLower : ∀ value, initialFactor * (source value).toReal ≤ (target value).toReal)
+    (stepLower : ∀ prior ∈ source.support, ∀ value,
+      stepFactor * (sourceStep prior value).toReal ≤ (targetStep prior value).toReal)
+    (value : β) :
+    (initialFactor * stepFactor) * ((source.bind sourceStep) value).toReal ≤
+      ((target.bind targetStep) value).toReal := by
+  rw [mul_assoc]
+  exact (mul_le_mul_of_nonneg_left
+    (bind_same_initial_domination source sourceStep targetStep stepFactor stepLower value)
+    initialNonnegative).trans
+      (prob_bind_ge_mul source target initialFactor initialLower targetStep value)
+
 /-- A lower bound on the current law and a lower bound on the next-step kernel
 multiply. The embedding need not be surjective or injective. -/
 theorem bind_prob_domination (source : PMF α) (target : PMF β)
@@ -224,24 +255,14 @@ theorem bind_prob_domination (source : PMF α) (target : PMF β)
     (b : β) :
     (initialFactor * stepFactor) * (((source.bind sourceStep).map embed) b).toReal ≤
       ((target.bind targetStep) b).toReal := by
-  rw [PMF.map_bind, toReal_bind_apply, toReal_bind_apply]
-  calc
-    _ = initialFactor * expect source
-        (fun a => stepFactor * (((sourceStep a).map embed) b).toReal) := by
-      rw [expect_const_mul]
-      ring
-    _ ≤ initialFactor * expect source (fun a => ((targetStep (embed a)) b).toReal) :=
-      mul_le_mul_of_nonneg_left (expect_mono (fun a _ => stepLower a b)
-        (payoffIntegrable_of_bounded _ _ (C := |stepFactor|) fun a => by
-          rw [abs_mul, abs_of_nonneg ENNReal.toReal_nonneg]
-          exact mul_le_of_le_one_right (abs_nonneg _) (pmf_toReal_apply_le_one _ _))
-        (payoffIntegrable_toReal_apply source (fun a => targetStep (embed a)) b))
-        initialNonnegative
-    _ = initialFactor * expect (source.map embed)
-        (fun state => ((targetStep state) b).toReal) := by rw [expect_map]; rfl
-    _ ≤ expect target (fun state => ((targetStep state) b).toReal) :=
-      mul_expect_le_of_prob_le (source.map embed) target initialFactor initialLower
-        _ (fun _ => ENNReal.toReal_nonneg) (payoffIntegrable_toReal_apply target targetStep b)
+  rw [PMF.map_bind, mul_assoc]
+  refine (mul_le_mul_of_nonneg_left
+    (bind_same_initial_domination source (fun a => (sourceStep a).map embed)
+      (fun a => targetStep (embed a)) stepFactor (fun a _ => stepLower a) b)
+    initialNonnegative).trans ?_
+  have bound := prob_bind_ge_mul (source.map embed) target initialFactor initialLower targetStep b
+  rw [PMF.bind_map] at bound
+  exact bound
 
 /-- Iterated one-step domination preserves every source outcome with at least
 the product of the step factors. Other target outcomes remain unrestricted. -/
@@ -492,5 +513,15 @@ theorem conditional_domination_converges_of_subset (source target : ℕ → PMF 
 
 
 end EventDomination
+
+/-- A mixture contains each branch with at least its original weight. -/
+theorem bind_branch_lower {α β : Type*} (timing : PMF α) (index : α)
+    (branch : α → PMF β) (outcome : β) :
+    (timing index).toReal * (branch index outcome).toReal ≤
+      ((timing.bind branch) outcome).toReal := by
+  rw [← ENNReal.toReal_mul]
+  apply ENNReal.toReal_mono (PMF.apply_ne_top _ _)
+  rw [PMF.bind_apply]
+  exact le_tsum (f := fun other => timing other * (branch other) outcome) index
 
 end GameTheory.Math.Probability

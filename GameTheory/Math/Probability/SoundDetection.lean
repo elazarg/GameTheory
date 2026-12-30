@@ -19,18 +19,12 @@ noncomputable section
 namespace GameTheory.Math.Probability
 variable {Outcome Observation Index : Type*}
 
-private theorem atom_zero_iff {α : Type*} (law : PMF α) (a : α) :
-    (law a).toReal = 0 ↔ a ∉ law.support := by
-  rw [← pmf_toReal_pos_iff]
-  exact ⟨fun zero => by simp only [zero, lt_self_iff_false, not_false_eq_true],
-    fun absent => le_antisymm (le_of_not_gt absent) ENNReal.toReal_nonneg⟩
-
 /-- Zero false positives require the alarm to stay silent at every observation
 with positive lawful probability, even when the alarm itself randomizes. -/
 theorem alarm_zero_iff (lawful : PMF Outcome) (alarm : Outcome → PMF Bool) :
     ((lawful.bind alarm) true).toReal = 0 ↔
       ∀ outcome ∈ lawful.support, ((alarm outcome) true).toReal = 0 := by
-  simp only [atom_zero_iff, PMF.mem_support_bind_iff]
+  simp only [pmf_toReal_eq_zero_iff, PMF.mem_support_bind_iff]
   constructor
   · intro silent outcome supported reported
     exact silent ⟨outcome, supported, reported⟩
@@ -71,6 +65,12 @@ theorem detection_le_outside_admitted (admitted : Set Observation)
 def outsideAlarm (admitted : Set Observation) (observation : Observation) : PMF Bool := by
   classical
   exact PMF.pure (decide (observation ∉ admitted))
+
+open Classical in
+@[simp] theorem outsideAlarm_true (admitted : Set Observation) (observation : Observation) :
+    ((outsideAlarm admitted observation) true).toReal =
+      if observation ∈ admitted then 0 else 1 := by
+  by_cases allowed : observation ∈ admitted <;> simp [outsideAlarm, allowed]
 
 theorem outsideAlarm_sound (admitted : Set Observation) :
     ∀ observation ∈ admitted, ((outsideAlarm admitted observation) true).toReal = 0 := by
