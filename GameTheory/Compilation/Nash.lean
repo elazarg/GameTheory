@@ -43,12 +43,13 @@ theorem preserves_iff (simulation : MixtureSimulationOn source target read repor
     ∀ a, IsεNash source (value ∘ read) ε a → ∀ who replacement,
       UtilityHasExpectation (value ∘ report) who
         (target.play (Profile.update (simulation.compileProfile a) who replacement)) := by
+  rw [ImplementationProblem.preserves_graph_iff]
   constructor
   · intro h a eq
-    obtain ⟨_, rfl, _, compiled⟩ := h a eq
+    have compiled := (h a eq).2
     exact ((simulation.isεNash_compileProfile_iff value ε a all).mp compiled).2
   · intro h a eq
-    exact ⟨_, rfl, simulation.honest_law a,
+    exact ⟨simulation.honest_law a,
       (simulation.isεNash_compileProfile_iff value ε a all).mpr ⟨eq, h a eq⟩⟩
 
 end GameForm.MixtureSimulationOn

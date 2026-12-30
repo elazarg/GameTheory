@@ -654,5 +654,20 @@ import all GameTheory.Math.BoundedOrders
 import all GameTheory.Math.LinearRates
 import all GameTheory.Math.ListCounts
 import all GameTheory.Math.MonomialLimits
+import all GameTheory.Analysis.CommonCharge
+import all GameTheory.Analysis.Compilation.CleanImplementation
+import all GameTheory.Analysis.Compilation.DisclosureObstruction
+import all GameTheory.Analysis.Compilation.ImplementationDistance
+import all GameTheory.Analysis.ObservableSanctionBound
+import all GameTheory.Analysis.Protocol.Enforcement
+import all GameTheory.Analysis.Protocol.Enforcement.CommonCharge
+import all GameTheory.Analysis.Protocol.Enforcement.LocalizedEnforcement
+import all GameTheory.Analysis.Protocol.Enforcement.ObservableSanctionBound
+import all GameTheory.Analysis.Protocol.Enforcement.TerminalAudit
+import all GameTheory.Analysis.QuasilinearSettlement
+import all GameTheory.Analysis.SignalRefinement
+import all GameTheory.Analysis.SimultaneousComparison
+import all GameTheory.Compilation.Approximation
+import all GameTheory.Compilation.NashComparison
 
 @[expose] public section

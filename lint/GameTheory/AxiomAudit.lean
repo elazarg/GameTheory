@@ -436,6 +436,11 @@ import all GameTheory.Analysis.Tests.CorrelatedSequentialGap
 import all GameTheory.Analysis.Tests.CoupledContinuations
 import all GameTheory.Analysis.Tests.PassageRestrictionExtension
 import all GameTheory.Analysis.Protocol.Finite.MonomialEquilibriumTest
+import all GameTheory.Analysis.Tests.CoalescingEquilibrium
+import all GameTheory.Analysis.Tests.CommonCharge
+import all GameTheory.Analysis.Tests.InformationTiming
+import all GameTheory.Analysis.Tests.ObservableEnforcement
+import all GameTheory.Tests.PreservationContracts
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 

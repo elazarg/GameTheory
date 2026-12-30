@@ -44,6 +44,13 @@ def Preserves (P : ImplementationProblem A O) (Q : ImplementationProblem B O)
     (R : A → B → Prop) : Prop :=
   ∀ a, P.equilibrium a → Q.Implements (P.observe a) (R a)
 
+/-- Fixing the translator first forces both conclusions for its exact output. -/
+theorem preserves_graph_iff (P : ImplementationProblem A O) (Q : ImplementationProblem B O)
+    (compile : A → B) :
+    P.Preserves Q (fun a b => b = compile a) ↔
+      ∀ a, P.equilibrium a → Q.observe (compile a) = P.observe a ∧ Q.equilibrium (compile a) := by
+  simp only [Preserves, Implements, exists_eq_left]
+
 /-- Combine fidelity at the two passes using the same intermediate equilibrium.
 The end-to-end relation may retain that equilibrium as part of its witness. -/
 theorem Preserves.trans_of_fidelity {R : A → B → Prop} {S : B → C → Prop} {U : A → C → Prop}

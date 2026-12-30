@@ -4,6 +4,7 @@ module
 
 public import GameTheory.Analysis.Protocol.SequentialOneShotTest
 public import GameTheory.Analysis.Compilation.SequentialIncentiveTransfer
+public import GameTheory.Analysis.Protocol.Enforcement.CommonCharge
 
 @[expose] public section
 
@@ -103,6 +104,29 @@ theorem fidelity_separates :
   · refine ⟨rewardingAssessment, rfl, ?_, rewarding_equilibrium⟩
     exact congrArg (fun law => PMF.bind law (PMF.pure ∘ observe)) prescribed_eq
   · rintro ⟨_, rfl, _, eq⟩
+    exact decision_fails ((model.isSequentiallyRational_iff_holds arena_wellFoundedHistories
+      observe assessment utility).mp eq.1 () (decisionSite, rewardingPolicy.toBehavioral))
+
+/-- The audit sees only one observation. At every deposit the clean implementation
+test accepts rewarding and rejects punishing, despite identical initialized play. -/
+theorem clean_charge_test_separates {deposit : ℝ} (nonneg : 0 ≤ deposit) :
+    let passes := fun a : model.BehavioralAssessment =>
+      a.IsSequentiallyConsistent decisionRecall.decisionInformationAntichain ∧
+      a.SwitchGainsCovered arena_wellFoundedHistories (fun who h => utility (observe h) who)
+        (fun _ => ()) (fun _ => Set.univ) (fun _ => deposit)
+    passes rewardingAssessment ∧ ¬ passes assessment := by
+  intro passes
+  have criterion (a : model.BehavioralAssessment) := a.exists_charges_iff decisionRecall
+    arena_wellFoundedHistories (fun who h => utility (observe h) who) (fun _ => ())
+    (fun _ => Set.univ) (fun _ => deposit) (fun _ => nonneg)
+  constructor
+  · refine (criterion rewardingAssessment).mp ⟨fun _ _ => 0, fun _ _ => ⟨le_rfl, nonneg⟩,
+      fun _ _ _ => rfl, ?_⟩
+    simpa only [sub_zero] using rewarding_equilibrium
+  · intro accepted
+    obtain ⟨charge, _, silent, eq⟩ := (criterion assessment).mpr accepted
+    have zero (who : Unit) := silent who () (Set.mem_univ _)
+    simp only [zero, sub_zero] at eq
     exact decision_fails ((model.isSequentiallyRational_iff_holds arena_wellFoundedHistories
       observe assessment utility).mp eq.1 () (decisionSite, rewardingPolicy.toBehavioral))
 
