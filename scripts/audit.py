@@ -23,6 +23,7 @@ OPTIONAL = {"GameTheoryComplexity", "Complexitylib", "CslibFrontier", "Cslib"}
 OPTIONAL_PACKAGES = {"GameTheoryComplexity", "complexitylib", "cslib-frontier", "cslib"}
 # Execution leaves, rather than correctness/proof modules in the same directory.
 EXECUTABLE = {
+    "GameTheory.Finite.AssessmentRow",
     "GameTheory.Finite.Algorithm", "GameTheory.Finite.BimatrixCertificate",
     "GameTheory.Finite.BimatrixNashCertificate", "GameTheory.Finite.BimatrixTable",
     "GameTheory.Finite.BimatrixPathBinaryCodec",

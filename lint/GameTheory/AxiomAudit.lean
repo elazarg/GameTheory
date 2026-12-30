@@ -435,6 +435,7 @@ import all GameTheory.Tests.ZeroSumOutcomeDistributions
 import all GameTheory.Analysis.Tests.CorrelatedSequentialGap
 import all GameTheory.Analysis.Tests.CoupledContinuations
 import all GameTheory.Analysis.Tests.PassageRestrictionExtension
+import all GameTheory.Analysis.Protocol.Finite.MonomialEquilibriumTest
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 

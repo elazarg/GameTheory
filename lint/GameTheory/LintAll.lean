@@ -641,5 +641,18 @@ import all GameTheory.Analysis.Protocol.Security.ProfileSelection
 import all GameTheory.Analysis.Protocol.UtilityLinearity
 import all GameTheory.Analysis.Protocol.VanishingFees
 import all GameTheory.Math.Probability.CoupledComparison
+import all GameTheory.Analysis.Protocol.Finite
+import all GameTheory.Analysis.Protocol.Finite.AssessmentCertificate
+import all GameTheory.Analysis.Protocol.Finite.Consistency
+import all GameTheory.Analysis.Protocol.Finite.Equilibrium
+import all GameTheory.Analysis.Protocol.Finite.MonomialConsistency
+import all GameTheory.Analysis.Protocol.Finite.MonomialEquilibrium
+import all GameTheory.Analysis.Protocol.Finite.PureChoice
+import all GameTheory.Analysis.Protocol.Finite.Trembles
+import all GameTheory.Finite.AssessmentRow
+import all GameTheory.Math.BoundedOrders
+import all GameTheory.Math.LinearRates
+import all GameTheory.Math.ListCounts
+import all GameTheory.Math.MonomialLimits
 
 @[expose] public section

@@ -54,6 +54,7 @@ family's assumptions out of the basic one:
 | Finite pure-Nash enumeration and checked rational algorithms | `GameTheory.Finite.Algorithm`, `GameTheory.Finite.Correctness` |
 | Consistent beliefs, reach probabilities and observed decisions | `GameTheory.Analysis.Protocol.Beliefs` |
 | One-shot deviations, shared lotteries, Nash and unreached decisions | `GameTheory.Analysis.Protocol.Decisions` |
+| Monomial consistency, one-shot scores and rational assessment certificates | `GameTheory.Analysis.Protocol.Finite` |
 | Strategic implementation, mixture and utility simulations, composition | `GameTheory.Compilation` |
 | Sequential implementation with prescribed decisions and observations | `GameTheory.Analysis.Compilation` |
 | Mixed-Nash existence, minimax, refinements, approachability, convergence | `GameTheory.Analysis` |
