@@ -152,3 +152,52 @@ theorem expect_le_of_dominated_result {Source Target : Type*}
       rw [← expect_bind_tower law kernel better integrable, kernelLaw]
 
 end GameTheory.Math.Probability
+
+namespace GameTheory.Math.Probability
+
+open scoped ENNReal
+
+variable {α β : Type*}
+
+open Classical in
+/-- The conditional of a law on the image of an embedding, pulled back along
+the embedding. A null image uses the supplied fallback. -/
+def embeddedConditional (law : PMF β) (embedding : α ↪ β) (fallback : PMF α) : PMF α :=
+  if present : ∃ a, law (embedding a) ≠ 0 then
+    (law.filter (Set.range embedding) ⟨embedding present.choose, ⟨present.choose, rfl⟩,
+      (PMF.mem_support_iff _ _).mpr present.choose_spec⟩).map
+        (@Function.invFun _ _ ⟨present.choose⟩ embedding)
+  else fallback
+
+/-- Conditioning on the retained image never lowers the probability of a
+retained value. -/
+theorem le_embeddedConditional (law : PMF β) (embedding : α ↪ β) (fallback : PMF α) (a : α) :
+    law (embedding a) ≤ embeddedConditional law embedding fallback a := by
+  classical
+  by_cases present : ∃ a, law (embedding a) ≠ 0
+  · have support : ∃ b ∈ Set.range embedding, b ∈ law.support :=
+      ⟨embedding present.choose, ⟨present.choose, rfl⟩,
+        (PMF.mem_support_iff _ _).mpr present.choose_spec⟩
+    simp only [embeddedConditional, present, ↓reduceDIte]
+    have inverse : @Function.invFun _ _ ⟨present.choose⟩ embedding (embedding a) = a :=
+      @Function.leftInverse_invFun _ _ ⟨present.choose⟩ _ embedding.injective a
+    calc law (embedding a)
+        ≤ law (embedding a) * (∑' b, (Set.range embedding).indicator law b)⁻¹ := by
+          apply le_mul_of_one_le_right zero_le
+          apply ENNReal.one_le_inv.mpr
+          calc ∑' b, (Set.range embedding).indicator law b ≤ ∑' b, law b :=
+                tsum_le_tsum fun b => Set.indicator_le_self _ _ b
+            _ = 1 := law.tsum_coe
+      _ = (law.filter (Set.range embedding) support) (embedding a) := by
+          rw [PMF.filter_apply, Set.indicator_of_mem (Set.mem_range_self a)]
+      _ ≤ _ := by
+          rw [PMF.map_apply]
+          refine le_trans ?_ (le_tsum _ (embedding a))
+          simp only [inverse, ↓reduceIte, le_refl]
+  · have absent : law (embedding a) = 0 := by
+      by_contra nonzero
+      exact present ⟨a, nonzero⟩
+    rw [absent]
+    exact zero_le
+
+end GameTheory.Math.Probability

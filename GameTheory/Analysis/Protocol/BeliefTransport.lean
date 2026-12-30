@@ -1,13 +1,16 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Transporting Bayes beliefs
 
 Bayes beliefs at an information site are normalized reach weights, so they
 move wherever reach weights move. A player's own strategy cancels from its
-beliefs at a site of common own reach. Along an approximating sequence reach
-weights and site masses converge, so a consistent assessment obeys Bayes' rule
-wherever its limit reaches a site. With no clock, a site's mass is the
+beliefs at a site of common own reach. Along an approximating sequence the
+reach weight of each history converges. Comparing pairs of histories before
+summing proves Bayes' rule at each reached site, even when the site has
+infinitely many histories. With no clock, a site's mass is the
 probability that terminal play passes through it; when a site's histories
 share one depth, its belief is the behavioral law at that depth conditioned on
 the information event.
@@ -146,30 +149,46 @@ theorem BehavioralAssessmentConvergesPointwise.informationMass
   exact tendsto_finsetSum Finset.univ fun history _ => converges.historyReachWeight history.1
 
 variable {M} in
-/-- **Consistency implies Bayes' rule where possible.** A consistent
-assessment obeys Bayes' rule at every site its limit strategy reaches with
-positive mass. Off such sites its beliefs are those of the approximating
-sequence. -/
+/-- **Consistency implies Bayes' rule where possible.** Pairwise odds
+eliminate the normalizing factor before taking limits. Summing the limiting
+identities gives Bayes' rule on every positive-mass site, including sites
+with infinitely many histories. -/
 theorem BehavioralAssessment.IsSequentiallyConsistent.isBayesConsistent
     {assessment : M.BehavioralAssessment}
-    [∀ who (site : M.InformationSite who), Finite (M.InformationHistory who site.1)]
     (antichain : M.DecisionInformationAntichain)
     (consistent : assessment.IsSequentiallyConsistent antichain) :
     BehavioralAssessment.IsBayesConsistent M assessment antichain := by
   obtain ⟨sequence, approximates, converges⟩ := consistent
   intro who site positive history
-  have ratios := ENNReal.Tendsto.div
-    (converges.historyReachWeight history.1) (Or.inr positive.ne')
-    (converges.informationMass who site)
-    (Or.inl (ne_top_of_le_ne_top ENNReal.one_ne_top
-      (M.informationMass_le_one assessment.strategy who site (antichain who site))))
-  have equality (n : ℕ) : (sequence n).belief who site history =
-      M.historyReachWeight (sequence n).strategy history.1 /
-        M.informationMass (sequence n).strategy who site :=
-    (approximates n).2 who site
-      (M.informationMass_pos_of_fullSupport _ (approximates n).1 who site) history
-  exact tendsto_nhds_unique (converges.belief who site history)
-    (ratios.congr' (Eventually.of_forall fun n => (equality n).symm))
+  let mass := M.informationMass assessment.strategy who site
+  let reach (h : M.InformationHistory who site.1) := M.historyReachWeight assessment.strategy h.1
+  let belief := assessment.belief who site
+  have massFinite : mass ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top
+    (M.informationMass_le_one assessment.strategy who site (antichain who site))
+  have odds (other : M.InformationHistory who site.1) :
+      belief history * reach other = belief other * reach history := by
+    have reference (n : ℕ) := (approximates n).2 who site
+      (M.informationMass_pos_of_fullSupport _ (approximates n).1 who site)
+    have same (n : ℕ) : (sequence n).belief who site history *
+        M.historyReachWeight (sequence n).strategy other.1 =
+        (sequence n).belief who site other *
+          M.historyReachWeight (sequence n).strategy history.1 := by
+      rw [reference n history, reference n other, div_eq_mul_inv, div_eq_mul_inv]
+      simp only [mul_left_comm, mul_comm]
+    have left := ENNReal.Tendsto.mul (converges.belief who site history)
+      (Or.inr ((M.runBehavioral assessment.strategy other.1.trace.length).apply_ne_top _))
+      (converges.historyReachWeight other.1) (Or.inr (PMF.apply_ne_top _ _))
+    have right := ENNReal.Tendsto.mul (converges.belief who site other)
+      (Or.inr ((M.runBehavioral assessment.strategy history.1.trace.length).apply_ne_top _))
+      (converges.historyReachWeight history.1) (Or.inr (PMF.apply_ne_top _ _))
+    exact tendsto_nhds_unique left (right.congr (fun n => (same n).symm))
+  change belief history = reach history / mass
+  apply (ENNReal.eq_div_iff positive.ne' massFinite).mpr
+  rw [mul_comm]
+  calc
+    _ = ∑' other, belief history * reach other := ENNReal.tsum_mul_left.symm
+    _ = ∑' other, belief other * reach history := tsum_congr odds
+    _ = _ := by rw [ENNReal.tsum_mul_right, belief.tsum_coe, one_mul]
 
 /-! ## Site mass as an event -/
 
@@ -240,8 +259,6 @@ end Depth
 /-- If every play of a common decision depth reaches a site, a consistent
 belief there is the unconditioned behavioral law at that depth. -/
 theorem BehavioralAssessment.belief_map_eq_run_of_full_reach
-    [∀ player (decision : M.InformationSite player),
-      Finite (M.InformationHistory player decision.1)]
     (assessment : M.BehavioralAssessment) (antichain : M.DecisionInformationAntichain)
     (consistent : assessment.IsSequentiallyConsistent antichain)
     (who : ι) (site : M.InformationSite who) (depth : ℕ)
@@ -265,11 +282,8 @@ theorem BehavioralAssessment.belief_map_eq_run_of_full_reach
   obtain ⟨witness, supported⟩ := law.support_nonempty
   have meet : ∃ history ∈ information, history ∈ law.support :=
     ⟨witness, seen witness supported, supported⟩
-  have bayes : assessment.belief who site =
-      M.bayesBelief assessment.strategy who site (antichain who site) positive := by
-    ext history
-    rw [M.bayesBelief_apply]
-    exact consistent.isBayesConsistent antichain who site positive history
+  have bayes := (assessment.isBayesConsistentAt_iff M who site (antichain who site)
+    positive).mp (consistent.isBayesConsistent antichain who site positive)
   have conditioned := M.bayesBelief_map_eq_filter assessment.strategy who site depth
     sameDepth (antichain who site) positive meet
   rw [← bayes] at conditioned
@@ -716,6 +730,15 @@ outside it. -/
 def informationReadout (who : ι) (site : M.InformationSite who)
     (readout : E.History → X) (history : E.History) : Option X :=
   if M.infoOf who history.trace = site.1 then some (readout history) else none
+
+omit [E.FiniteMovers] in
+/-- A marked value records both membership in the site and the readout there. -/
+theorem informationReadout_eq_some {who : ι} {site : M.InformationSite who}
+    {readout : E.History → X} {history : E.History} {value : X} :
+    M.informationReadout who site readout history = some value ↔
+      M.infoOf who history.trace = site.1 ∧ readout history = value := by
+  unfold informationReadout
+  split <;> simp_all
 
 section AtDepth
 

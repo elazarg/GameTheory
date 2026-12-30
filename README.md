@@ -52,6 +52,8 @@ family's assumptions out of the basic one:
 | Pure and mixed games, preferences, Nash, CE/CCE, Bayesian games, welfare, learning foundations | `GameTheory.Core` |
 | Protocol execution, histories, information, assessment, SPE, backward induction | `GameTheory.Protocol` |
 | Finite pure-Nash enumeration and checked rational algorithms | `GameTheory.Finite.Algorithm`, `GameTheory.Finite.Correctness` |
+| Consistent beliefs, reach probabilities and observed decisions | `GameTheory.Analysis.Protocol.Beliefs` |
+| One-shot deviations, shared lotteries, Nash and unreached decisions | `GameTheory.Analysis.Protocol.Decisions` |
 | Strategic implementation, mixture and utility simulations, composition | `GameTheory.Compilation` |
 | Sequential implementation with prescribed decisions and observations | `GameTheory.Analysis.Compilation` |
 | Mixed-Nash existence, minimax, refinements, approachability, convergence | `GameTheory.Analysis` |

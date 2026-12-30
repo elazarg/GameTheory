@@ -1547,7 +1547,7 @@ rationality plus the existing positive-mass Bayes predicate. It adds no
 evaluator, belief carrier or analytic dependency. A proved weak assessment's
 same strategy fails proper-subgame perfection, so this is not a weakening of
 the sequential-equilibrium definition or a replacement for SPE. The analytic
-SE-to-weak bridge retains finite information-history fibers, and finite
+SE-to-weak bridge works for arbitrary information-history fibers. Finite
 existence and root incentives reuse the established decision-recall results.
 EXP-167/[D73](decisions/D73-conditional-probability-pbe.md) separately specifies
 conditional-probability PBE. A common PMF conditional system on terminal

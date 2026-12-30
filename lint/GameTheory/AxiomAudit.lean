@@ -432,6 +432,9 @@ import all GameTheory.Tests.OptionalDomination
 import all GameTheory.Tests.SignedKernelPullback
 import all GameTheory.Tests.TotalVariation
 import all GameTheory.Tests.ZeroSumOutcomeDistributions
+import all GameTheory.Analysis.Tests.CorrelatedSequentialGap
+import all GameTheory.Analysis.Tests.CoupledContinuations
+import all GameTheory.Analysis.Tests.PassageRestrictionExtension
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 

@@ -1,10 +1,12 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
 # Weak perfect Bayesian equilibrium and root incentives
 
-Sequential consistency forces Bayes' rule at reached information sites when
-their history fibers are finite. The rationality requirement is the same
+Sequential consistency forces Bayes' rule at every reached information
+site, even with infinitely many histories. The rationality requirement is the same
 whole-policy terminal comparison in both concepts. With decision recall,
 weak PBE also implies every behavioral root comparison for a utility factoring
 through a finite observation carrier.
@@ -24,11 +26,9 @@ universe uι
 variable {ι : Type uι} {E : ExecutionProtocol ι} {M : InformationModel E}
     [E.FiniteMovers] [DecidableEq ι]
 
-/-- Sequential equilibrium is a weak PBE. The finite-fiber hypothesis is the
-one needed by the existing limit-to-Bayes theorem. -/
+/-- Every sequential equilibrium is a weak PBE. -/
 theorem BehavioralAssessment.IsSequentialEquilibrium.isWeakPBE
     {A : M.BehavioralAssessment}
-    [∀ who (site : M.InformationSite who), Finite (M.InformationHistory who site.1)]
     (antichain : M.DecisionInformationAntichain)
     (certificate : E.WellFoundedHistories) (payoff : ι → E.History → ℝ)
     (equilibrium : A.IsSequentialEquilibrium antichain certificate payoff) :

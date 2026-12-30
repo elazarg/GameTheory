@@ -28,7 +28,7 @@ namespace GameTheory.Protocol.InformationModel.ActionRestriction
 
 open GameTheory.Math.Probability ExecutionProtocol
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable {ι : Type*} [Finite ι] [DecidableEq ι]
   {E T : ExecutionProtocol ι} {M : InformationModel E} {N : InformationModel T}
   [Finite T.History] [∀ i, DecidableEq (N.InfoState i)]
   (restriction : M.ActionRestriction N)
@@ -78,6 +78,7 @@ theorem sequentialEquilibrium_extends_of_continuation
         (N.runBehavioralTerminalFrom targetCertificate target.strategy T.initHistory).map
           (fun history => (history, fun who => targetPayoff who history)) := by
   classical
+  let _ := Fintype.ofFinite ι
   let _ := Fintype.ofFinite T.History
   have _ : Finite E.History := Finite.of_injective restriction.history restriction.history.injective
   obtain ⟨target, consistent, agrees, beliefs, newOptimal⟩ :=
@@ -172,6 +173,7 @@ theorem sequentialEquilibrium_extends_of_comparator
           (fun history => (restriction.history history, fun who => sourcePayoff who history)) =
         (N.runBehavioralTerminalFrom targetCertificate target.strategy T.initHistory).map
           (fun history => (history, fun who => targetPayoff who history)) := by
+  let _ := Fintype.ofFinite ι
   let _ := Fintype.ofFinite T.History
   have _ : Finite E.History := Finite.of_injective restriction.history restriction.history.injective
   apply restriction.sequentialEquilibrium_extends_of_continuation sourceAntichain

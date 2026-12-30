@@ -1,13 +1,16 @@
 module
 
+/- Portions copyright (c) 2026 VegasCore contributors. Released under MIT, see NOTICE. -/
+
 /-
-# Coordinate continuity of finite-carrier PMF operations
+# Continuity for finite carriers and finitely supported laws
 
 These statements use real coordinates in the finite-dimensional cases that
 need them, without placing a topology on the semantic PMF carrier.
 -/
 
 public import GameTheory.Math.Probability.Convergence
+public import GameTheory.Math.Probability.ExpectationAtoms
 
 @[expose] public section
 
@@ -71,5 +74,50 @@ theorem continuous_pmf_bind_mass_of_support_finite
   simp_rw [hformula]
   exact continuous_finsetSum _ fun source hsource =>
     continuous_const.mul (hkernel source (hfinite.mem_toFinset.mp hsource) value)
+
+end GameTheory.Math.Probability
+
+namespace GameTheory.Math.Probability
+
+open Filter
+
+/-- The expectation of a fixed finitely supported law converges along
+observables converging on its support. -/
+theorem expect_tendsto_of_support_finite {α : Type*} (law : PMF α)
+    (finite : law.support.Finite) (values : ℕ → α → ℝ) (value : α → ℝ)
+    (converges : ∀ entry ∈ law.support,
+      Tendsto (fun n => values n entry) atTop (nhds (value entry))) :
+    Tendsto (fun n => expect law (values n)) atTop (nhds (expect law value)) := by
+  simp_rw [expect_eq_sum_of_support_finite law finite]
+  exact tendsto_finsetSum _ fun entry supported =>
+    (converges entry (finite.mem_toFinset.mp supported)).const_mul ((law entry).toReal)
+
+/-- A finitely supported outer law passes convergence of its integrable
+supported branches to the dependent bind. -/
+theorem expect_bindOnSupport_tendsto_of_support_finite {α β : Type*} (law : PMF α)
+    (finite : law.support.Finite)
+    (kernels : ℕ → ∀ entry ∈ law.support, PMF β)
+    (kernel : ∀ entry ∈ law.support, PMF β) (payoff : β → ℝ)
+    (integrable : ∀ n entry supported, PayoffIntegrable (kernels n entry supported) payoff)
+    (limitIntegrable : ∀ entry supported, PayoffIntegrable (kernel entry supported) payoff)
+    (converges : ∀ entry (supported : entry ∈ law.support),
+      Tendsto (fun n => expect (kernels n entry supported) payoff) atTop
+        (nhds (expect (kernel entry supported) payoff))) :
+    Tendsto (fun n => expect (law.bindOnSupport (kernels n)) payoff) atTop
+      (nhds (expect (law.bindOnSupport kernel) payoff)) := by
+  classical
+  let value (next : ∀ entry ∈ law.support, PMF β) (entry : α) : ℝ :=
+    if supported : entry ∈ law.support then expect (next entry supported) payoff else 0
+  have tower (next : ∀ entry ∈ law.support, PMF β)
+      (branches : ∀ entry supported, PayoffIntegrable (next entry supported) payoff) :
+      expect (law.bindOnSupport next) payoff = expect law (value next) :=
+    expect_bindOnSupport_tower_on_support law next payoff
+      (payoffIntegrable_bindOnSupport_of_finite_support law next payoff finite branches)
+      (value next) fun entry supported => by simp only [value, supported, ↓reduceDIte]
+  have sequenceTower (n : ℕ) := tower (kernels n) (integrable n)
+  simp_rw [sequenceTower, tower kernel limitIntegrable]
+  apply expect_tendsto_of_support_finite law finite
+  intro entry supported
+  simpa only [value, supported, ↓reduceDIte] using converges entry supported
 
 end GameTheory.Math.Probability

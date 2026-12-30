@@ -93,7 +93,6 @@ theorem cone_rootOrUnreached_eq_assessment [Fintype Outcome]
 is sufficient to certify SE. The inequalities can come from an external
 proof, such as a Nash argument in a different strategy representation. -/
 theorem sequentialEquilibrium_iff_holds_rootOrUnreached [Finite Outcome]
-    [∀ who (site : M.InformationSite who), Finite (M.InformationHistory who site.1)]
     (certificate : E.WellFoundedHistories) (observe : E.History → Outcome)
     (assessment : M.BehavioralAssessment) (decisionRecall : M.DecisionRecall)
     (consistent : assessment.IsSequentiallyConsistent
@@ -116,8 +115,6 @@ variable {T : ExecutionProtocol Player} (N : InformationModel T) [T.FiniteMovers
 utility on the common result. The target needs a consistent assessment and
 each of its hybrid comparisons must lie in the source hybrid cone. -/
 theorem sequentialEquilibrium_preservation_iff_rootOrUnreached [Finite Outcome]
-    [∀ who (site : M.InformationSite who), Finite (M.InformationHistory who site.1)]
-    [∀ who (site : N.InformationSite who), Finite (N.InformationHistory who site.1)]
     (sourceEnds : E.WellFoundedHistories) (targetEnds : T.WellFoundedHistories)
     (sourceObserve : E.History → Outcome) (targetObserve : T.History → Outcome)
     (source : M.BehavioralAssessment) (target : N.BehavioralAssessment)
@@ -154,8 +151,6 @@ variable {O : Type*}
 supplies a related assessment, its law, consistency and incentive transfer. -/
 theorem preserves_of_rootOrUnreached (source : InformationModel E) (target : InformationModel T)
     [Finite O]
-    [∀ i (s : source.InformationSite i), Finite (source.InformationHistory i s.1)]
-    [∀ i (s : target.InformationSite i), Finite (target.InformationHistory i s.1)]
     (ends : E.WellFoundedHistories) (stops : T.WellFoundedHistories)
     (read : E.History → O) (report : T.History → O)
     (memory : source.DecisionRecall) (targetRecall : target.DecisionRecall)
